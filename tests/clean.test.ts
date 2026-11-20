@@ -1,7 +1,7 @@
 /**
  * clean.ts 单元测试
  *
- * 覆盖：listSessionData, resolveSessionId, cleanContextData
+ * 覆盖：listSessionData, matchSessionIds, cleanContextData
  */
 
 import {

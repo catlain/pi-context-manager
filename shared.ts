@@ -10,6 +10,10 @@ import {
 import os from "node:os";
 import { dirname, join } from "node:path";
 import type { PayloadMessage } from "./types-payload.js";
+import {
+	getSettingsSection,
+	patchSettingsSection,
+} from "@pi-atelier/shared-utils";
 
 /** 持久化根目录：重启不丢失，用于 manifest、录制、缓存 */
 export const DISTILL_DIR = join(
@@ -107,11 +111,6 @@ export interface DistillEntry {
 }
 
 export const distilledMap = new Map<string, DistillEntry>();
-
-import {
-	getSettingsSection,
-	patchSettingsSection,
-} from "@pi-atelier/shared-utils";
 
 // ── 配置（持久化到 settings.json → context） ──
 export interface ContextConfig {

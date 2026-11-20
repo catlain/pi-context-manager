@@ -42,7 +42,6 @@ export interface ProcessorOptions {
 
 // ── 配置常量 ──────────────────────────────────────
 
-const _DEFAULT_THRESHOLD = 4000;
 
 // edit/write：结果极短（确认信息），无需处理
 // grep/find/ls：不再跳过——大结果需写临时文件以支持 distill 精读

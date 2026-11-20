@@ -15,7 +15,6 @@ import {
 	processToolResult,
 } from "./tool-result-processor-core.js";
 
-const _DEFAULT_THRESHOLD = 4000;
 
 /**
  * 注册 tool_result handler。

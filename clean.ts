@@ -76,7 +76,7 @@ export function collectAllSessionIds(): string[] {
  * - 长度 >1：多义，调用方应提示用户补全
  * - 长度 0：无匹配
  */
-export function resolveSessionId(shortId: string): string[] {
+export function matchSessionIds(shortId: string): string[] {
 	const trimmed = shortId.trim();
 	if (!trimmed) return [];
 	return collectAllSessionIds().filter((id) => id.endsWith(trimmed));
@@ -103,7 +103,7 @@ export interface CleanResult {
 export function cleanContextData(sessionIdInput?: string): CleanResult {
 	if (sessionIdInput) {
 		const sid = sessionIdInput.trim();
-		const matches = resolveSessionId(sid);
+		const matches = matchSessionIds(sid);
 		if (matches.length > 1) {
 			return {
 				cleaned: 0,
