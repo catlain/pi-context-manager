@@ -1,8 +1,10 @@
 /** 命令注册：/record、/distill-config、/processor-config、/context-clean */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import type { ContextConfig } from "./shared.js";
+import { parseAgingSet } from "./aging-config-args.js";
 import { cleanContextData } from "./clean.js";
+import { describeCleanResult } from "./context-clean-notify.js";
 import { cleanRecordings, isRecording, setRecording } from "./recording.js";
+import type { ContextConfig } from "./shared.js";
 import { getContextConfig, setContextConfig } from "./shared.js";
 
 export function registerRecordCommand(pi: ExtensionAPI) {
@@ -45,38 +47,9 @@ export function registerContextCleanCommand(pi: ExtensionAPI) {
 				);
 				return;
 			}
-			if (sid) {
-				const result = cleanContextData(sid);
-				if (result.status === "ambiguous") {
-					ctx.ui.notify(
-						`⚠️ 「${sid}」匹配到多个会话，请补全为更长的 id：\n${result.candidates.map((c) => `  ${c}`).join("\n")}`,
-						"warning",
-					);
-				} else if (result.status === "not_found") {
-					const hint =
-						result.candidates.length > 0
-							? `\n已存在的会话：\n${result.candidates
-									.map((c) => `  ...${c.slice(-17)}`)
-									.join("\n")}`
-							: "";
-					ctx.ui.notify(`未找到会话 ${sid} 的数据${hint}`, "info");
-				} else {
-					ctx.ui.notify(
-						`🧹 已清理会话 ${sid} 的数据（释放 ${result.freedMB} MB）`,
-						"info",
-					);
-				}
-			} else {
-				const result = cleanContextData();
-				if (result.cleaned === 0 && result.freedMB === 0) {
-					ctx.ui.notify("无持久化数据可清理", "info");
-				} else {
-					ctx.ui.notify(
-						`🧹 已清理${result.cleaned > 0 ? `全部 ${result.cleaned} 个会话数据` : "持久化数据"}（释放 ${result.freedMB} MB）`,
-						"info",
-					);
-				}
-			}
+			const result = sid ? cleanContextData(sid) : cleanContextData();
+			const notice = describeCleanResult(sid || undefined, result);
+			ctx.ui.notify(notice.msg, notice.type);
 		},
 	});
 }
@@ -132,35 +105,14 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
   /aging-config large 2                            # 设置大结果 aging 轮数（0 = 禁用加速）
   注：processor-config 的 off 与 0 等价，本命令 off ≠ 0`;
 
-	// 返回 Partial<ContextConfig> patch：off → 三字段全 0（全通道关闭）；
-	// error N / large N / 数字 N → 单字段 patch（行为与旧单键值对形态一致）
-	const parseSet = (arg: string): Partial<ContextConfig> | null => {
-		const parts = arg.split(/\s+/);
-		if (parts.length === 2) {
-			const [subCmd, numStr] = parts;
-			const val = Number(numStr);
-			if (Number.isNaN(val) || val < 0 || !Number.isInteger(val)) return null;
-			if (subCmd === "error") return { errorAgingThreshold: val };
-			if (subCmd === "large") return { largeResultAging: val };
-			return null;
-		}
-		if (parts.length === 1 && parts[0]) {
-			if (parts[0] === "off")
-				return { agingThreshold: 0, errorAgingThreshold: 0, largeResultAging: 0 };
-			const val = Number(parts[0]);
-			if (Number.isNaN(val) || val < 0 || !Number.isInteger(val)) return null;
-			return { agingThreshold: val };
-		}
-		return null;
-	};
-
 	const LABELS: Record<string, string> = {
 		errorAgingThreshold: "错误结果 aging",
 		largeResultAging: "大结果 aging",
 		agingThreshold: "普通结果 aging",
 	};
 
-	const notify = (ctx: any, msg: string, type: string) => ctx.ui.notify(msg, type as any);
+	const notify = (ctx: any, msg: string, type: string) =>
+		ctx.ui.notify(msg, type as any);
 
 	const STATE_SUFFIX: Record<string, string> = {
 		errorAgingThreshold: "（错误加速淘汰禁用）",
@@ -170,12 +122,14 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
 
 	const registerCommand = (pi: any) => {
 		pi.registerCommand("aging-config", {
-			description: "View or set aging config. Usage: /aging-config | /aging-config 10 | /aging-config error 3 | /aging-config large 2 | /aging-config off # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）",
+			description:
+				"View or set aging config. Usage: /aging-config | /aging-config 10 | /aging-config error 3 | /aging-config large 2 | /aging-config off # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）",
 			handler: async (args: string, ctx: any) => {
 				const arg = args?.trim() ?? "";
 				const cfg = getContextConfig();
 				if (!arg) {
-					notify(ctx,
+					notify(
+						ctx,
 						`[aging-config]
   agingThreshold = ${cfg.agingThreshold} 次请求（0 = 仅关闭普通轮数）
   errorAgingThreshold = ${cfg.errorAgingThreshold} 次请求（错误结果，0 = 禁用加速）
@@ -187,10 +141,11 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
   /aging-config error 3     # 设置错误结果 aging 轮数
   /aging-config large 2     # 设置大结果 aging 轮数
   /aging-config off         # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）`,
-						"info");
+						"info",
+					);
 					return;
 				}
-				const parsed = parseSet(arg);
+				const parsed = parseAgingSet(arg);
 				if (!parsed) {
 					notify(ctx, `❌ 无效参数: ${arg}\n${USAGE}`, "error");
 					return;
