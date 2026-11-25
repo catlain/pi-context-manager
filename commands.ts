@@ -126,25 +126,30 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
 用法:
   /aging-config                                    # 查看当前配置
   /aging-config 10                                 # 设置普通结果 aging 轮数
-  /aging-config off                                # 禁用 aging
+  /aging-config 0                                  # 仅关闭普通轮数（错误/大结果加速不受影响）
+  /aging-config off                                # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）
   /aging-config error 3                            # 设置错误结果 aging 轮数（0 = 禁用加速）
-  /aging-config large 2                            # 设置大结果 aging 轮数（0 = 禁用加速）`;
+  /aging-config large 2                            # 设置大结果 aging 轮数（0 = 禁用加速）
+  注：processor-config 的 off 与 0 等价，本命令 off ≠ 0`;
 
-	const parseSet = (arg: string): { key: keyof ContextConfig; val: number } | null => {
+	// 返回 Partial<ContextConfig> patch：off → 三字段全 0（全通道关闭）；
+	// error N / large N / 数字 N → 单字段 patch（行为与旧单键值对形态一致）
+	const parseSet = (arg: string): Partial<ContextConfig> | null => {
 		const parts = arg.split(/\s+/);
 		if (parts.length === 2) {
 			const [subCmd, numStr] = parts;
 			const val = Number(numStr);
 			if (Number.isNaN(val) || val < 0 || !Number.isInteger(val)) return null;
-			if (subCmd === "error") return { key: "errorAgingThreshold", val };
-			if (subCmd === "large") return { key: "largeResultAging", val };
+			if (subCmd === "error") return { errorAgingThreshold: val };
+			if (subCmd === "large") return { largeResultAging: val };
 			return null;
 		}
 		if (parts.length === 1 && parts[0]) {
-			if (parts[0] === "off") return { key: "agingThreshold", val: 0 };
+			if (parts[0] === "off")
+				return { agingThreshold: 0, errorAgingThreshold: 0, largeResultAging: 0 };
 			const val = Number(parts[0]);
 			if (Number.isNaN(val) || val < 0 || !Number.isInteger(val)) return null;
-			return { key: "agingThreshold", val };
+			return { agingThreshold: val };
 		}
 		return null;
 	};
@@ -160,27 +165,28 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
 	const STATE_SUFFIX: Record<string, string> = {
 		errorAgingThreshold: "（错误加速淘汰禁用）",
 		largeResultAging: "（大结果加速淘汰禁用）",
-		agingThreshold: "（aging 禁用）",
+		agingThreshold: "（普通轮数淘汰禁用）",
 	};
 
 	const registerCommand = (pi: any) => {
 		pi.registerCommand("aging-config", {
-			description: "View or set aging config. Usage: /aging-config | /aging-config 10 | /aging-config error 3 | /aging-config large 2 | /aging-config off",
+			description: "View or set aging config. Usage: /aging-config | /aging-config 10 | /aging-config error 3 | /aging-config large 2 | /aging-config off # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）",
 			handler: async (args: string, ctx: any) => {
 				const arg = args?.trim() ?? "";
 				const cfg = getContextConfig();
 				if (!arg) {
 					notify(ctx,
 						`[aging-config]
-  agingThreshold = ${cfg.agingThreshold} 次请求（0 = 禁用）
+  agingThreshold = ${cfg.agingThreshold} 次请求（0 = 仅关闭普通轮数）
   errorAgingThreshold = ${cfg.errorAgingThreshold} 次请求（错误结果，0 = 禁用加速）
   largeResultAging = ${cfg.largeResultAging} 次请求（大结果，0 = 禁用加速）
 
 用法:
   /aging-config 10          # 设置普通结果 aging 轮数
+  /aging-config 0           # 仅关闭普通轮数（错误/大结果加速不受影响）
   /aging-config error 3     # 设置错误结果 aging 轮数
   /aging-config large 2     # 设置大结果 aging 轮数
-  /aging-config off         # 禁用 aging`,
+  /aging-config off         # 关闭全部 aging 通道（普通轮数 + 错误加速 + 大结果加速）`,
 						"info");
 					return;
 				}
@@ -189,10 +195,22 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
 					notify(ctx, `❌ 无效参数: ${arg}\n${USAGE}`, "error");
 					return;
 				}
-				const updated = setContextConfig({ [parsed.key]: parsed.val } as Partial<ContextConfig>);
-				const label = LABELS[parsed.key] ?? parsed.key;
-				const suffix = parsed.val === 0 ? (STATE_SUFFIX[parsed.key] ?? "") : "";
-				notify(ctx, `✅ ${label} = ${parsed.val} 次请求${suffix}`, "info");
+				const updated = setContextConfig(parsed);
+				// off（唯一三字段 patch）→ 专用通知展示三字段终态；
+				// error 0 等单字段 0 走既有 LABELS/STATE_SUFFIX 路径，不误触发全关通知
+				if (Object.keys(parsed).length >= 3) {
+					notify(
+						ctx,
+						`✅ aging 全通道已关闭（agingThreshold = ${updated.agingThreshold}，errorAgingThreshold = ${updated.errorAgingThreshold}，largeResultAging = ${updated.largeResultAging}）`,
+						"info",
+					);
+					return;
+				}
+				const key = Object.keys(parsed)[0] as keyof ContextConfig;
+				const val = parsed[key] as number;
+				const label = LABELS[key] ?? key;
+				const suffix = val === 0 ? (STATE_SUFFIX[key] ?? "") : "";
+				notify(ctx, `✅ ${label} = ${val} 次请求${suffix}`, "info");
 			},
 		});
 	};

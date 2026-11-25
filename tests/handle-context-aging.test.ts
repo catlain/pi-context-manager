@@ -171,3 +171,66 @@ describe("distill + aging 统一流程", () => {
 });
 
 // agingThreshold=0 禁用场景由单元测试覆盖
+
+// ═══════════════════════════════════════════
+// 3. off 全关（三字段 0）—— aging-config off 语义修复锁定
+// ═══════════════════════════════════════════
+describe("off 全关（三字段 0）", () => {
+	// 薄包装：错误结果消息（B 通道候选；本地 mkMsg 不带 opts）
+	function mkErrMsg(tcId: string, text: string): any[] {
+		const pair = mkMsg(tcId, text);
+		(pair[1] as any).isError = true;
+		return pair;
+	}
+
+	// 锁定 spec scenario「off 后 aging 计数停止累积」：三通道全禁用，
+	// effectiveThreshold 恒 0 → continue 在计数前 → tracker 无新增、无删除
+	it("多轮触发后 agingTracker 无新增、无删除（计数停止累积）", () => {
+		agingMockState.config = {
+			distillThreshold: 100,
+			agingThreshold: 0,
+			errorAgingThreshold: 0,
+			largeResultAging: 0,
+			processorThreshold: 0,
+			firstSeenCap: 100,
+		};
+		const state = mkState();
+		const pi = mkPi();
+		// 小结果（C）/ 大结果（A 候选 125 tokens ≥ distillThreshold）/ 错误结果（B 候选）
+		for (let r = 0; r < 5; r++) {
+			const msgs = [
+				...mkMsg("tc-a", "hi"),
+				...mkMsg("tc-b", "x".repeat(500)),
+				...mkErrMsg("tc-c", "boom"),
+			];
+			trigger(state, msgs, pi);
+			expect(remaining(msgs).sort()).toEqual(["tc-a", "tc-b", "tc-c"]);
+		}
+		expect(state.agingTracker.size).toBe(0);
+		expect(state.agingDeletedIds.size).toBe(0);
+	});
+
+	// 锁定 spec scenario「off 全关时 firstSeenCap 首现兑底同被短路」——
+	// 已知边界，对齐现状非设计意图：effectiveThreshold ≤ 0 的 continue
+	// 位于首现检查之前，超大结果仅剩 processor 截断与 smart-compact 兑底
+	it("超大结果首现不被删、不触发 distillOverCapWarning（firstSeenCap 短路，已知边界）", () => {
+		agingMockState.config = {
+			distillThreshold: 100,
+			agingThreshold: 0,
+			errorAgingThreshold: 0,
+			largeResultAging: 0,
+			processorThreshold: 0,
+			firstSeenCap: 100, // effectiveCap = max(100, 100) = 100
+		};
+		const state = mkState();
+		const pi = mkPi();
+		// 800 字符 ≈ 200 tokens > effectiveCap(100)——若首现检查可达则必删
+		const msgs = [...mkMsg("tc-huge", "x".repeat(800))];
+		trigger(state, msgs, pi);
+		expect(remaining(msgs)).toEqual(["tc-huge"]);
+		expect(state.agingTracker.size).toBe(0);
+		expect(state.agingDeletedIds.size).toBe(0);
+		// distillOverCapWarning / distillWarning 两个 hint 分支均不可达
+		expect(pi.events.emit).not.toHaveBeenCalled();
+	});
+});
