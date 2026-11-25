@@ -5,6 +5,7 @@
  */
 
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	afterEach,
@@ -19,7 +20,9 @@ import {
 vi.hoisted(() => {
 	const { join: pJoin } = require("node:path") as typeof import("path");
 	const os = require("node:os") as typeof import("os");
-	process.env.HOME = pJoin(os.tmpdir(), `pi-recording-test-${Date.now()}`);
+	const tmpHome = pJoin(os.tmpdir(), `pi-recording-test-${Date.now()}`);
+	process.env.HOME = tmpHome;
+	process.env.USERPROFILE = tmpHome; // Windows: os.homedir() 优先 USERPROFILE，仅设 HOME 重定向无效
 });
 
 vi.mock("@pi-atelier/shared-utils", () => ({
@@ -73,6 +76,11 @@ describe("isRecording / setRecording", () => {
 describe("cleanRecordings", () => {
 	afterEach(() => {
 		// 清理 recording 目录中剩余文件
+		if (!RECORDINGS_DIR.startsWith(tmpdir())) {
+			throw new Error(
+				`测试隔离失效：RECORDINGS_DIR=${RECORDINGS_DIR} 不在 tmpdir 下，拒绝清空`,
+			);
+		}
 		const entries = readdirSync(RECORDINGS_DIR);
 		for (const e of entries) {
 			rmSync(join(RECORDINGS_DIR, e), { recursive: true, force: true });

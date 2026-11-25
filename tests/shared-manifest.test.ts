@@ -25,7 +25,9 @@ import {
 vi.hoisted(() => {
 	const { join: pJoin } = require("node:path") as typeof import("path");
 	const os = require("node:os") as typeof import("os");
-	process.env.HOME = pJoin(os.tmpdir(), `pi-context-manifest-${Date.now()}`);
+	const tmpHome = pJoin(os.tmpdir(), `pi-context-manifest-${Date.now()}`);
+	process.env.HOME = tmpHome;
+	process.env.USERPROFILE = tmpHome; // Windows: os.homedir() 优先 USERPROFILE，仅设 HOME 重定向无效
 });
 
 vi.mock("@pi-atelier/shared-utils", () => ({

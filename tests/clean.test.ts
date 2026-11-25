@@ -11,13 +11,16 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => {
 	const { join: pJoin } = require("node:path") as typeof import("path");
 	const os = require("node:os") as typeof import("os");
-	process.env.HOME = pJoin(os.tmpdir(), `pi-clean-test-${Date.now()}`);
+	const tmpHome = pJoin(os.tmpdir(), `pi-clean-test-${Date.now()}`);
+	process.env.HOME = tmpHome;
+	process.env.USERPROFILE = tmpHome; // Windows: os.homedir() 优先 USERPROFILE，仅设 HOME 重定向无效
 });
 
 vi.mock("@pi-atelier/shared-utils", () => ({
@@ -72,6 +75,11 @@ beforeAll(() => {
 
 /** 确保每轮测试从空 DISTILL_DIR 开始 */
 beforeEach(() => {
+	if (!DISTILL_DIR.startsWith(tmpdir())) {
+		throw new Error(
+			`测试隔离失效：DISTILL_DIR=${DISTILL_DIR} 不在 tmpdir 下，拒绝清空`,
+		);
+	}
 	if (existsSync(DISTILL_DIR)) {
 		for (const e of readdirSync(DISTILL_DIR)) {
 			rmSync(join(DISTILL_DIR, e), { recursive: true, force: true });
