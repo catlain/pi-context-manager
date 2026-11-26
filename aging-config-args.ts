@@ -48,3 +48,9 @@ export const parseAgingSet = (arg: string): Partial<ContextConfig> | null => {
 	if (parts.length === 1 && parts[0]) return parseAgingSingle(parts[0]);
 	return null;
 };
+
+/** 是否为 off（全通道关闭）patch：三字段齐全且全为 0——按值判定，不依赖键数 */
+export const isAgingOffPatch = (patch: Partial<ContextConfig>): boolean =>
+	patch.agingThreshold === 0 &&
+	patch.errorAgingThreshold === 0 &&
+	patch.largeResultAging === 0;

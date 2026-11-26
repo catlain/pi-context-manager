@@ -1,6 +1,6 @@
 /** 命令注册：/record、/distill-config、/processor-config、/context-clean */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { parseAgingSet } from "./aging-config-args.js";
+import { isAgingOffPatch, parseAgingSet } from "./aging-config-args.js";
 import { cleanContextData } from "./clean.js";
 import { describeCleanResult } from "./context-clean-notify.js";
 import { cleanRecordings, isRecording, setRecording } from "./recording.js";
@@ -151,9 +151,9 @@ export function registerAgingConfigCommand(pi: ExtensionAPI) {
 					return;
 				}
 				const updated = setContextConfig(parsed);
-				// off（唯一三字段 patch）→ 专用通知展示三字段终态；
+				// off → 三字段全 0，按值判定（不依赖键数）→ 专用通知展示三字段终态；
 				// error 0 等单字段 0 走既有 LABELS/STATE_SUFFIX 路径，不误触发全关通知
-				if (Object.keys(parsed).length >= 3) {
+				if (isAgingOffPatch(parsed)) {
 					notify(
 						ctx,
 						`✅ aging 全通道已关闭（agingThreshold = ${updated.agingThreshold}，errorAgingThreshold = ${updated.errorAgingThreshold}，largeResultAging = ${updated.largeResultAging}）`,
