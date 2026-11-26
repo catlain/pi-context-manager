@@ -21,11 +21,11 @@ vi.hoisted(() => {
 	process.env.USERPROFILE = tmpHome; // Windows: os.homedir() 优先 USERPROFILE，仅设 HOME 重定向无效
 });
 
+type SharedUtilsModule = typeof import("@pi-atelier/shared-utils");
+
 vi.mock("@pi-atelier/shared-utils", async (importOriginal) => ({
 	// 纯函数透传（estimateTokens 等），仅 mock settings 相关导出
-	...(await importOriginal<
-		typeof import("@pi-atelier/shared-utils")
-	>()),
+	...(await importOriginal<SharedUtilsModule>()),
 	getSettingsSection: vi.fn((_s: string, defaults: any) => ({ ...defaults })),
 	patchSettingsSection: vi.fn((_s: string, patch: any, defaults: any) => ({
 		...defaults,

@@ -14,9 +14,11 @@ const mockFs = vi.hoisted(() => ({
 	writeFileSync: vi.fn(),
 }));
 
+type FsModule = typeof import("fs");
+
 vi.mock("fs", async (importOriginal) => {
 	return {
-		...(await importOriginal<typeof import("fs")>()),
+		...(await importOriginal<FsModule>()),
 		existsSync: mockFs.existsSync,
 		mkdirSync: mockFs.mkdirSync,
 		readFileSync: mockFs.readFileSync,
