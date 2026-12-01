@@ -5,6 +5,17 @@
  *      getContextConfig, setContextConfig
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import os from "node:os";
+import { join } from "node:path";
+
+// 保证「默认环境」前提：静态模块（shared.js / shared-utils 子路径）求值前
+// 清除 PI_AGENT_DIR，使 DISTILL_DIR / AGENT_DIR 按默认分支求值；
+// 外部环境变量值在覆盖测试的 finally 中恢复
+const externalPiAgentDir = vi.hoisted(() => {
+	const prev = process.env.PI_AGENT_DIR;
+	delete process.env.PI_AGENT_DIR;
+	return prev;
+});
 
 // vi.mock 工厂被 hoist 到顶部，所以用 vi.hoisted 定义数据
 const mockFs = vi.hoisted(() => ({
@@ -59,8 +70,10 @@ import {
 	LAST_MESSAGES_NAME,
 	LAST_PAYLOAD_NAME,
 	resolveSessionId,
+	saveManifest,
 	setContextConfig,
 } from "../shared.js";
+import { getContextManifestPath } from "@pi-atelier/shared-utils/context-manifest";
 
 // ===== 常量 =====
 
@@ -78,6 +91,74 @@ describe("常量", () => {
 		);
 		expect(getCachePath("sess-123", LAST_PAYLOAD_NAME)).toContain("sess-123");
 		expect(getCachePath("", LAST_MESSAGES_NAME)).toContain(ANON_DIR_NAME);
+	});
+});
+
+// ===== manifest 路径回归（D6：getManifestPath 委托 shared-utils）=====
+
+describe("manifest 路径回归（D6 委托 shared-utils）", () => {
+	const SID = "sess-regression-1";
+
+	it("默认环境下 DISTILL_DIR 与上移前实现逐字符一致", () => {
+		// 上移前实现：join(os.homedir(), ".pi/agent/distill")
+		// 期望值段结构字面锁定（.pi / agent / distill 三段），根取 os.homedir()
+		expect(DISTILL_DIR).toBe(join(os.homedir(), ".pi", "agent", "distill"));
+	});
+
+	it("getContextManifestPath 产物与上移前 getManifestPath 逐字符一致", () => {
+		// 上移前实现：join(DISTILL_DIR, sid || ANON_DIR_NAME, "manifest.json")
+		expect(getContextManifestPath(SID)).toBe(
+			join(os.homedir(), ".pi", "agent", "distill", SID, "manifest.json"),
+		);
+	});
+
+	it("空 sid 折到 anon 段（与上移前 ANON_DIR_NAME 语义一致）", () => {
+		expect(getContextManifestPath("")).toBe(
+			join(
+				os.homedir(),
+				".pi",
+				"agent",
+				"distill",
+				ANON_DIR_NAME,
+				"manifest.json",
+			),
+		);
+	});
+
+	it("saveManifest 落盘路径与目录创建行为不变", () => {
+		mockFs.writeFileSync.mockClear();
+		mockFs.mkdirSync.mockClear();
+		saveManifest(SID, { manuallyDeleted: [], agingDeleted: [] });
+		// mkdirSync 收到 manifest 所在目录（getManifestPath 委托后保留的副作用）
+		const mkdirArg = mockFs.mkdirSync.mock.calls[0]?.[0];
+		expect(mkdirArg).toBe(join(os.homedir(), ".pi", "agent", "distill", SID));
+		const writeArg = mockFs.writeFileSync.mock.calls[0]?.[0];
+		expect(writeArg).toBe(
+			join(os.homedir(), ".pi", "agent", "distill", SID, "manifest.json"),
+		);
+	});
+
+	it("设置 PI_AGENT_DIR 时 distill 根跟随覆盖值", async () => {
+		vi.resetModules();
+		// Date.now() 后缀保证沙箱唯一（threads 池共享 pid 不能用 pid，见 vitest 家族陷阱）
+		const overrideRoot = join(os.tmpdir(), `pi-cm-override-${Date.now()}`);
+		process.env.PI_AGENT_DIR = overrideRoot;
+		try {
+			// 模块常量加载时求值，resetModules + 动态 import 才能读到新环境变量
+			const overridden = await import("../shared.js");
+			const { getContextManifestPath: p } = await import(
+				"@pi-atelier/shared-utils/context-manifest"
+			);
+			expect(overridden.DISTILL_DIR).toBe(join(overrideRoot, "distill"));
+			expect(p(SID)).toBe(
+				join(overrideRoot, "distill", SID, "manifest.json"),
+			);
+		} finally {
+			if (externalPiAgentDir !== undefined)
+				process.env.PI_AGENT_DIR = externalPiAgentDir;
+			else delete process.env.PI_AGENT_DIR;
+			vi.resetModules();
+		}
 	});
 });
 

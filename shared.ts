@@ -14,12 +14,11 @@ import {
 	getSettingsSection,
 	patchSettingsSection,
 } from "@pi-atelier/shared-utils";
+import { getContextManifestPath } from "@pi-atelier/shared-utils/context-manifest";
+import { AGENT_DIR } from "@pi-atelier/shared-utils/paths";
 
-/** 持久化根目录：重启不丢失，用于 manifest、录制、缓存 */
-export const DISTILL_DIR = join(
-	os.homedir(),
-	".pi/agent/distill",
-);
+/** 持久化根目录：重启不丢失，用于 manifest、录制、缓存（从 shared-utils AGENT_DIR 派生，PI_AGENT_DIR 环境变量可覆盖） */
+export const DISTILL_DIR = join(AGENT_DIR, "distill");
 
 // ── Hints 模板配置 ──
 export interface HintsConfig {
@@ -192,9 +191,9 @@ export function readCachedPayload(
 
 // ── Manifest 持久化（按会话隔离） ──
 function getManifestPath(sessionId: string) {
-	const dir = join(DISTILL_DIR, sessionId || ANON_DIR_NAME);
-	mkdirSync(dir, { recursive: true });
-	return join(dir, "manifest.json");
+	const p = getContextManifestPath(sessionId);
+	mkdirSync(dirname(p), { recursive: true });
+	return p;
 }
 
 interface ManifestData {
