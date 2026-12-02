@@ -54,7 +54,7 @@
 	"homepage": "https://catlain.github.io/pi-atelier/",
 	"repository": {
 		"type": "git",
-		"url": "git+ssh://git@github.com:catlain/pi-context-manager.git"
+		"url": "git+ssh://git@github.com/catlain/pi-context-manager.git"
 	},
 	"bugs": {
 		"url": "https://github.com/catlain/pi-context-manager/issues"
