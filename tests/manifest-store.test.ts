@@ -1,5 +1,5 @@
 /**
- * shared.ts 单元测试（Manifest 持久化）
+ * manifest-store.ts 单元测试（Manifest 持久化）
  *
  * 覆盖：saveManifest, loadManifest
  */

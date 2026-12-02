@@ -1,3 +1,9 @@
+/**
+ * 单元测试：distill-helpers.ts 三纯函数
+ *
+ * 覆盖：buildArgsSignature（工具调用参数签名）、buildTmpPath（临时文件路径）、
+ * formatTmpContent（临时文件内容格式化）
+ */
 import { describe, expect, it } from "vitest";
 import {
 	buildArgsSignature,

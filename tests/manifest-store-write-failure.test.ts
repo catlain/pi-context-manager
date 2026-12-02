@@ -1,5 +1,5 @@
 /**
- * shared.ts 写入失败场景测试
+ * manifest-store.ts 写入失败场景测试
  *
  * 验证：写入操作失败时 console.warn 而非静默忽略
  * 覆盖：writeCachedMessages, saveManifest

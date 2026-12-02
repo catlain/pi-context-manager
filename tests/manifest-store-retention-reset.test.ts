@@ -1,11 +1,11 @@
 /**
- * shared.ts retentionReset 字段测试（任务 2.4：manifest 层读写与容错）
+ * manifest-store.ts retentionReset 字段测试（任务 2.4：manifest 层读写与容错）
  *
  * 覆盖：
  * - saveManifest：写出 retentionReset（非空 / 缺省 []）
  * - loadManifest：正常数组恢复 / 旧 manifest 无键 / 类型不符（"not-array"）/
  *   含非字符串条目 / 混合 / 二次加载先清空
- * ——全部走真实 shared.ts（fail-open 契约的加载层证据）
+ * ——全部走真实 manifest-store.ts（fail-open 契约的加载层证据）
  */
 import {
 	existsSync,
