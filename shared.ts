@@ -201,6 +201,7 @@ interface ManifestData {
 	manuallyDeleted: string[];
 	agingDeleted: string[];
 	agingCounts: [string, number][];
+	retentionReset: string[];
 }
 
 export function saveManifest(
@@ -209,6 +210,7 @@ export function saveManifest(
 		manuallyDeleted: Iterable<string>;
 		agingDeleted: Iterable<string>;
 		agingCounts?: Iterable<[string, number]>;
+		retentionReset?: Iterable<string>;
 	},
 ) {
 	try {
@@ -217,6 +219,7 @@ export function saveManifest(
 			manuallyDeleted: [...opts.manuallyDeleted],
 			agingDeleted: [...opts.agingDeleted],
 			agingCounts: opts.agingCounts ? [...opts.agingCounts] : [],
+			retentionReset: opts.retentionReset ? [...opts.retentionReset] : [],
 		};
 		writeFileSync(getManifestPath(sessionId), JSON.stringify(data));
 	} catch (err) {
@@ -230,6 +233,7 @@ export function loadManifest(
 		manuallyDeleted: Set<string>;
 		agingDeleted: Set<string>;
 		agingTracker?: Map<string, number>;
+		retentionReset?: Set<string>;
 	},
 ) {
 	try {
@@ -245,6 +249,15 @@ export function loadManifest(
 		if (opts.agingTracker) {
 			opts.agingTracker.clear();
 			for (const [k, v] of data.agingCounts || []) opts.agingTracker.set(k, v);
+		}
+		if (opts.retentionReset) {
+			opts.retentionReset.clear();
+			// 容错（fail-open）：字段缺失/类型不符/含非字符串条目一律按空集处理
+			if (Array.isArray(data.retentionReset)) {
+				for (const id of data.retentionReset) {
+					if (typeof id === "string") opts.retentionReset.add(id);
+				}
+			}
 		}
 	} catch {
 		/* ignore */

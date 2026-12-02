@@ -22,6 +22,7 @@ import {
 	saveManifest,
 	writeCachedMessages,
 } from "./shared.js";
+import { consumeRetentionReset } from "./retention-reset.js";
 import { truncateToolCallArgs } from "./toolcall-args-truncator.js";
 
 export interface ContextState {
@@ -29,6 +30,7 @@ export interface ContextState {
 	agingSnapshot: Map<string, number>;
 	manuallyDeletedIds: Set<string>;
 	agingDeletedIds: Set<string>;
+	retentionResetIds: Set<string>;
 	seenArgs: Set<string>;
 	truncatedToolCallIds: Set<string>;
 	lastMessages: PayloadMessage[];
@@ -62,6 +64,7 @@ export function handleContextEvent(
 			manuallyDeleted: manuallyDeletedIds,
 			agingDeleted: agingDeletedIds,
 			agingTracker,
+			retentionReset: state.retentionResetIds,
 		});
 	}
 
@@ -87,6 +90,9 @@ export function handleContextEvent(
 	}
 
 	const toRemove: number[] = [];
+
+	// ── retentionReset 消费（D3/D4）：aging 计数前清零，消费即清；未消费条目留存跨轮 ──
+	state.retentionResetIds = new Set(consumeRetentionReset(state.retentionResetIds, agingTracker));
 
 	// ── 统一遍历：distill（大结果阈值=2）+ aging（通用阈值=N）──
 	const activeTcIds = new Set<string>();
@@ -199,6 +205,7 @@ export function handleContextEvent(
 		manuallyDeleted: manuallyDeletedIds,
 		agingDeleted: agingDeletedIds,
 		agingCounts: agingTracker,
+		retentionReset: state.retentionResetIds,
 	});
 
 	// 更新 aging 快照

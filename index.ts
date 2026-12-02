@@ -42,6 +42,7 @@ export default function (pi: ExtensionAPI) {
 		agingSnapshot,
 		manuallyDeletedIds,
 		agingDeletedIds,
+		retentionResetIds: new Set(),
 		seenArgs,
 		truncatedToolCallIds,
 		get lastMessages() {

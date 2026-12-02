@@ -104,6 +104,7 @@ export const mkState = (): ContextState => ({
 	agingSnapshot: new Map(),
 	manuallyDeletedIds: new Set(),
 	agingDeletedIds: new Set(),
+	retentionResetIds: new Set(),
 	seenArgs: new Set(),
 	truncatedToolCallIds: new Set(),
 	lastMessages: [],
