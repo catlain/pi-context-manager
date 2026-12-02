@@ -15,7 +15,7 @@ import {
 	piSdkMockFactory,
 	rem,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 
@@ -23,7 +23,7 @@ vi.mock("@earendil-works/pi-coding-agent", () => piSdkMockFactory());
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 // 保留真实 distill-helpers（含 isSkillFilePath 三类匹配），只覆盖 estimateTokens 固定 500（< distillThreshold → 走 aging 路径）
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());

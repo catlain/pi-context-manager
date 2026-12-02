@@ -32,7 +32,7 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 }));
 
 import { DISTILL_DIR } from "../cache.js";
-import { saveManifest } from "../shared.js";
+import { saveManifest } from "../manifest-store.js";
 import { readRetentionReset } from "../manifest-fields.js";
 
 beforeAll(() => {

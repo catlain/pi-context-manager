@@ -12,7 +12,7 @@ import { join } from "node:path";
 // initLegacyManifest 直测：baseDir 注入临时目录，隔离真实 HOME 的 distill 数据
 const TMP = mkdtempSync(join(tmpdir(), "pi-cm-legacy-"));
 
-const { initLegacyManifest } = await import("../shared.js");
+const { initLegacyManifest } = await import("../manifest-store.js");
 
 function put(rel: string, content: string) {
 	const p = join(TMP, rel);

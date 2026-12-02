@@ -12,7 +12,7 @@ import {
 	mkPi,
 	mkState,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
@@ -20,7 +20,7 @@ import { type ContextState, handleContextEvent } from "../handle-context.js";
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 // 保留真实 distill-helpers（用例均无 path，isAgingExempt 真实判定恒 false，
 // 与原 stub 等价），只覆盖 estimateTokens —— 消除复刻假绿
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));

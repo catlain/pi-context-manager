@@ -2,8 +2,8 @@
  * aging 集成测试共享 mock 基座（内联箭头惰性调用模式）
  *
  * 用法（测试文件内）：
- *   import { agingMockState, sharedMockFactory, cacheMockFactory, mkState, mkMsg, rem } from "./aging-test-helpers.js";
- *   vi.mock("../shared.js", () => sharedMockFactory());            // ← 必须内联箭头包裹惰性调用
+ *   import { agingMockState, manifestStoreMockFactory, cacheMockFactory, mkState, mkMsg, rem } from "./aging-test-helpers.js";
+ *   vi.mock("../manifest-store.js", () => manifestStoreMockFactory());   // ← 必须内联箭头包裹惰性调用
  *   vi.mock("../cache.js", () => cacheMockFactory());              //   直接传标识符会在提升时 TDZ
  *   vi.mock("../distill-helpers.js", () => distillHelpersMock());   //   直接传标识符会在提升时 TDZ
  *   beforeEach(() => { agingMockState.config = {...}; agingMockState.tokensFn = ...; });
@@ -71,8 +71,8 @@ export const hintsMockFactory = () => ({
 		t.replace(/\{(\w+)\}/g, (_: string, k: string) => v[k] ?? `{${k}}`),
 });
 
-/** shared.js mock：manifest 惰性读 agingMockState（与真实模块导出面同构——缓存域已拆至 cache.ts、hints 域已拆至 hints.ts、配置域已拆至 context-config.ts，新增导出 SHALL 在此同步） */
-export const sharedMockFactory = () => ({
+/** manifest-store.js mock：与真实 manifest-store.ts 导出面同构（5 项 manifest 域），新增导出 SHALL 在此同步 */
+export const manifestStoreMockFactory = () => ({
 	distilledMap: new Map(),
 	saveManifest: vi.fn(),
 	loadManifest: vi.fn(),

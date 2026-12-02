@@ -14,14 +14,14 @@ import {
 	mkState,
 	rem,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 // 保留真实 distill-helpers（selectAgingThreshold 优先级 / isAgingExempt——用例均无
 // path，真实判定恒 false，与原手写 stub 等价），只覆盖 estimateTokens —— 消除复刻假绿
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));

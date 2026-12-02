@@ -22,7 +22,7 @@ import {
 	resolveSessionId,
 	writeCacheFile,
 } from "./cache.js";
-import { initLegacyManifest, saveManifest } from "./shared.js";
+import { initLegacyManifest, saveManifest } from "./manifest-store.js";
 import { registerToolResultProcessor } from "./tool-result-processor.js";
 
 export default function (pi: ExtensionAPI) {

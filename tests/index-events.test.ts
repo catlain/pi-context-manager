@@ -20,7 +20,7 @@ vi.mock("../cache.js", () => ({
 	writeCacheFile: vi.fn(),
 	readCachedPayload: () => null,
 }));
-vi.mock("../shared.js", () => ({
+vi.mock("../manifest-store.js", () => ({
 	initLegacyManifest: vi.fn(),
 	loadManifest: vi.fn(() => ({})),
 	saveManifest: vi.fn(),

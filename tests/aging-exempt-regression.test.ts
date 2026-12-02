@@ -16,7 +16,7 @@ import {
 	piSdkMockFactory,
 	rem,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 
@@ -24,7 +24,7 @@ vi.mock("@earendil-works/pi-coding-agent", () => piSdkMockFactory());
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());
 

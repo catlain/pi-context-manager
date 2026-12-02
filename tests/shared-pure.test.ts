@@ -70,7 +70,7 @@ import {
 } from "../cache.js";
 import { fillTemplate, hintsConfig } from "../hints.js";
 import { getContextConfig, setContextConfig } from "../context-config.js";
-import { saveManifest } from "../shared.js";
+import { saveManifest } from "../manifest-store.js";
 import { getContextManifestPath } from "@pi-atelier/shared-utils/context-manifest";
 
 // ===== 常量 =====

@@ -12,7 +12,7 @@ import {
 	mkPi,
 	mkState,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
@@ -20,7 +20,7 @@ import { type ContextState, handleContextEvent } from "../handle-context.js";
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());
 

@@ -19,7 +19,7 @@ import { getContextConfig } from "./context-config.js";
 import {
 	loadManifest,
 	saveManifest,
-} from "./shared.js";
+} from "./manifest-store.js";
 import { readRetentionReset } from "./manifest-fields.js";
 import { consumeRetentionReset } from "./retention-reset.js";
 import { truncateToolCallArgs } from "./toolcall-args-truncator.js";

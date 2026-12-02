@@ -1,4 +1,4 @@
-/** shared.ts — manifest 持久化（含 distilledMap 运行时状态与遗留迁移）。缓存域已拆至 cache.ts，hints 域已拆至 hints.ts，配置域已拆至 context-config.ts。 */
+/** manifest-store.ts — manifest 持久化库（按会话隔离）。持有运行时状态 distilledMap（manifest 内存投影，随 loadManifest/saveManifest/initLegacyManifest 读写）；遗留迁移（initLegacyManifest）与持久化强耦合同域存放。字段只读在 manifest-fields.ts（两层区分：持久化库 / 字段读）。 */
 
 import {
 	existsSync,

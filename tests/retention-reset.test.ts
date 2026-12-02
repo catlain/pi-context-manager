@@ -19,18 +19,18 @@ import {
 	mkPi,
 	mkState,
 	hintsMockFactory,
-	sharedMockFactory,
+	manifestStoreMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
 import { consumeRetentionReset } from "../retention-reset.js";
-import { loadManifest, saveManifest } from "../shared.js";
+import { loadManifest, saveManifest } from "../manifest-store.js";
 import { readRetentionReset } from "../manifest-fields.js";
 
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
 vi.mock("../hints.js", () => hintsMockFactory());
-vi.mock("../shared.js", () => sharedMockFactory());
+vi.mock("../manifest-store.js", () => manifestStoreMockFactory());
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());
 vi.mock("../manifest-fields.js", () => ({ readRetentionReset: vi.fn(() => []) }));

@@ -45,7 +45,7 @@ import {
 	distilledMap,
 	loadManifest,
 	saveManifest,
-} from "../shared.js";
+} from "../manifest-store.js";
 
 beforeAll(() => {
 	mkdirSync(DISTILL_DIR, { recursive: true });

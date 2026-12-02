@@ -11,7 +11,7 @@
  * 新增指令字段（ADR-0081 模式）在此登记读取器，不要在 handle-context.ts 内联读盘。
  */
 import { existsSync, readFileSync } from "node:fs";
-import { getManifestPath } from "./shared.js";
+import { getManifestPath } from "./manifest-store.js";
 
 /** 只读 manifest.retentionReset（string[]，过滤非字符串；任何读取异常 → []） */
 export function readRetentionReset(sessionId: string): string[] {
