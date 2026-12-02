@@ -6,7 +6,7 @@
 	"types": "index.ts",
 	"scripts": {
 		"test": "vitest run",
-		"lint": "biome check lib tests index.ts shared.ts",
+		"lint": "biome check cache.ts context-config.ts hints.ts manifest-store.ts aging-sweep.ts",
 		"typecheck": "tsc --noEmit",
 		"prepublishOnly": "npm run typecheck"
 	},

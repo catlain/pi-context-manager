@@ -1,5 +1,5 @@
 /**
- * shared.ts 单元测试（消息/payload 缓存文件操作，per-session 隔离布局）
+ * cache.ts 单元测试（消息/payload 缓存文件操作，per-session 隔离布局）
  *
  * 覆盖：readCachedMessages, writeCachedMessages, readCachedPayload, getCachePath
  */
