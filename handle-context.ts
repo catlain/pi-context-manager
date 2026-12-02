@@ -22,6 +22,7 @@ import {
 	saveManifest,
 	writeCachedMessages,
 } from "./shared.js";
+import { readRetentionReset } from "./manifest-fields.js";
 import { consumeRetentionReset } from "./retention-reset.js";
 import { truncateToolCallArgs } from "./toolcall-args-truncator.js";
 
@@ -67,6 +68,9 @@ export function handleContextEvent(
 			retentionReset: state.retentionResetIds,
 		});
 	}
+	// 同进程刷新：loadManifest 只在 sid 变化时触发，smart-compact 压缩时写入的 retentionReset 靠每轮从盘上
+	// 增量并入（fail-open，详见 manifest-fields.ts），消费仍由下方 consumeRetentionReset 统一完成
+	for (const id of readRetentionReset(state.sessionId)) state.retentionResetIds.add(id);
 
 	const messages = event.messages as any[];
 	const toolCallMap = buildToolCallMap(messages);

@@ -51,6 +51,7 @@ export const sharedMockFactory = () => ({
 	writeCachedMessages: vi.fn(),
 	saveManifest: vi.fn(),
 	loadManifest: vi.fn(),
+	getManifestPath: (sid: string) => `/tmp/test-distill/${sid || "anon"}/manifest.json`,
 	hintsConfig: agingMockState.hints,
 	fillTemplate: (t: string, v: Record<string, string>) =>
 		t.replace(/\{(\w+)\}/g, (_: string, k: string) => v[k] ?? `{${k}}`),

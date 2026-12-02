@@ -5,6 +5,9 @@
  * - 纯函数 consumeRetentionReset：全部消费 / 不存在键 no-op / 未知形态跳过 / 混合
  * - handleContextEvent 集成：loadManifest 恢复 retentionReset → aging 主循环前清零
  *   （消费轮 count=1 保留，若不清零会达阈值被淘汰）→ 消费即清 → 后续轮正常到期
+ * - 同进程刷新（归档门 smell 复审 C1 修复）用例见 retention-reset-inprocess.test.ts：
+ *   loadManifest 只在 sid 变化时触发一次，smart-compact 同进程压缩写入的 retentionReset 靶每轮
+ *   readRetentionReset（manifest-fields.ts）增量并入 → 次轮消费
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 // ⚠ helper 必须在静态 import 被测模块之前（handle-context 加载触发 mock 工厂）
@@ -19,13 +22,16 @@ import {
 import { type ContextState, handleContextEvent } from "../handle-context.js";
 import { consumeRetentionReset } from "../retention-reset.js";
 import { loadManifest, saveManifest } from "../shared.js";
+import { readRetentionReset } from "../manifest-fields.js";
 
 vi.mock("../shared.js", () => sharedMockFactory());
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());
+vi.mock("../manifest-fields.js", () => ({ readRetentionReset: vi.fn(() => []) }));
 
 const mockLoadManifest = vi.mocked(loadManifest);
 const mockSaveManifest = vi.mocked(saveManifest);
+const mockReadRetentionReset = vi.mocked(readRetentionReset);
 
 // ── helpers（同 handle-context-manifest.test.ts 形态） ──
 function mkMsg(tcId: string, text: string): any[] {
@@ -65,6 +71,8 @@ beforeEach(() => {
 	mockLoadManifest.mockReset();
 	mockSaveManifest.mockReset();
 	mockLoadManifest.mockImplementation(() => {});
+	mockReadRetentionReset.mockReset();
+	mockReadRetentionReset.mockReturnValue([]);
 });
 
 // ═══════════════════════════════════════════

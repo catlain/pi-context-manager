@@ -190,7 +190,7 @@ export function readCachedPayload(
 }
 
 // ── Manifest 持久化（按会话隔离） ──
-function getManifestPath(sessionId: string) {
+export function getManifestPath(sessionId: string) {
 	const p = getContextManifestPath(sessionId);
 	mkdirSync(dirname(p), { recursive: true });
 	return p;
