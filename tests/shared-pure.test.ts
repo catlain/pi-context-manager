@@ -1,8 +1,8 @@
 /**
  * shared.ts 单元测试（纯函数 / 无副作用的导出）
  *
- * 覆盖：fillTemplate, 常量, hintsConfig 默认值,
- *      getContextConfig, setContextConfig
+ * 覆盖：fillTemplate, 常量, hintsConfig 默认值（hints.js）,
+ *      getContextConfig, setContextConfig（context-config.js）
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import os from "node:os";
@@ -63,16 +63,14 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 import {
 	ANON_DIR_NAME,
 	DISTILL_DIR,
-	fillTemplate,
-	getContextConfig,
 	getCachePath,
-	hintsConfig,
 	LAST_MESSAGES_NAME,
 	LAST_PAYLOAD_NAME,
 	resolveSessionId,
-	saveManifest,
-	setContextConfig,
-} from "../shared.js";
+} from "../cache.js";
+import { fillTemplate, hintsConfig } from "../hints.js";
+import { getContextConfig, setContextConfig } from "../context-config.js";
+import { saveManifest } from "../shared.js";
 import { getContextManifestPath } from "@pi-atelier/shared-utils/context-manifest";
 
 // ===== 常量 =====
@@ -145,7 +143,7 @@ describe("manifest 路径回归（D6 委托 shared-utils）", () => {
 		process.env.PI_AGENT_DIR = overrideRoot;
 		try {
 			// 模块常量加载时求值，resetModules + 动态 import 才能读到新环境变量
-			const overridden = await import("../shared.js");
+			const overridden = await import("../cache.js");
 			const { getContextManifestPath: p } = await import(
 				"@pi-atelier/shared-utils/context-manifest"
 			);

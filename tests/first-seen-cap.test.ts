@@ -7,14 +7,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextState } from "../handle-context.js";
 import {
 	agingMockState,
+	cacheMockFactory,
+	contextConfigMockFactory,
 	distillHelpersMockFactory,
 	mkPi,
 	mkState,
 	rem,
+	hintsMockFactory,
 	sharedMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 
+vi.mock("../cache.js", () => cacheMockFactory());
+vi.mock("../context-config.js", () => contextConfigMockFactory());
+vi.mock("../hints.js", () => hintsMockFactory());
 vi.mock("../shared.js", () => sharedMockFactory());
 // 保留真实 distill-helpers（selectAgingThreshold 优先级 / isAgingExempt——用例均无
 // path，真实判定恒 false，与原手写 stub 等价），只覆盖 estimateTokens —— 消除复刻假绿

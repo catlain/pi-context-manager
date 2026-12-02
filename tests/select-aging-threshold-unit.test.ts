@@ -8,7 +8,7 @@ import {
 	type AgingContext,
 	selectAgingThreshold,
 } from "../distill-helpers.js";
-import type { ContextConfig } from "../shared.js";
+import type { ContextConfig } from "../context-config.js";
 
 // ── 测试用配置基座（只需 selectAgingThreshold 实际读取的 4 个字段） ──
 const cfg = (o: Partial<ContextConfig> = {}): ContextConfig => ({

@@ -31,7 +31,8 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 	getSettingsValue: vi.fn(),
 }));
 
-import { DISTILL_DIR, saveManifest, writeCachedMessages } from "../shared.js";
+import { DISTILL_DIR, writeCachedMessages } from "../cache.js";
+import { saveManifest } from "../shared.js";
 
 beforeAll(() => {
 	// 不创建 DISTILL_DIR — 让测试自行控制

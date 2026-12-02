@@ -9,7 +9,8 @@ import type {
 	ExtensionContext,
 	ToolResultEvent,
 } from "@earendil-works/pi-coding-agent";
-import { getContextConfig, resolveSessionId } from "./shared.js";
+import { resolveSessionId } from "./cache.js";
+import { getContextConfig } from "./context-config.js";
 import {
 	type ProcessorOptions,
 	processToolResult,

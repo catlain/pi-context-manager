@@ -5,7 +5,7 @@
  * - off → 三字段全 0（全通道关闭）
  * - error N / large N / 数字 N → 单字段 patch
  */
-import type { ContextConfig } from "./shared.js";
+import type { ContextConfig } from "./context-config.js";
 
 /** 解析非负整数 token；非法输入返回 NaN */
 const parseNonNegInt = (token: string): number => {

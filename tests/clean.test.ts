@@ -34,7 +34,7 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 }));
 
 import { cleanContextData, listSessionData } from "../clean.js";
-import { DISTILL_DIR } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
 
 /** 在 DISTILL_DIR 下创建模拟会话目录（manifest 类） */
 function createSessionDir(id: string, fileSize = 100) {

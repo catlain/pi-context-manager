@@ -1,15 +1,14 @@
 /**
  * /aging-config 和 /processor-config 命令测试
  *
- * 共用 shared.js mock（getContextConfig / setContextConfig），各自独立 describe 块。
+ * 共用 context-config.js mock（getContextConfig / setContextConfig），各自独立 describe 块。
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let mockConfig: Record<string, number>;
 let lastPatch: Record<string, number> | null = null;
 
-vi.mock("../shared.js", () => ({
-	DISTILL_DIR: "/tmp/test-distill",
+vi.mock("../context-config.js", () => ({
 	getContextConfig: () => mockConfig,
 	setContextConfig: (patch: Record<string, number>) => {
 		lastPatch = patch;

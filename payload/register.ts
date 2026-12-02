@@ -8,7 +8,7 @@
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { getCachePath, LAST_PAYLOAD_NAME, resolveSessionId } from "../shared.js";
+import { getCachePath, LAST_PAYLOAD_NAME, resolveSessionId } from "../cache.js";
 import { doChain, doDiff, doList, doOverview, doSingle } from "./analyze.js";
 import { getRecordingFiles } from "./files.js";
 import { doMessages } from "./messages.js";

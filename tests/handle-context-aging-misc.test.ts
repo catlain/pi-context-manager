@@ -6,14 +6,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // ⚠ helper 必须在静态 import 被测模块之前（handle-context 加载触发 mock 工厂）
 import {
 	agingMockState,
+	cacheMockFactory,
+	contextConfigMockFactory,
 	distillHelpersMockFactory,
 	mkPi,
 	mkState,
+	hintsMockFactory,
 	sharedMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
 
+vi.mock("../cache.js", () => cacheMockFactory());
+vi.mock("../context-config.js", () => contextConfigMockFactory());
+vi.mock("../hints.js", () => hintsMockFactory());
 vi.mock("../shared.js", () => sharedMockFactory());
 vi.mock("../distill-helpers.js", (o) => distillHelpersMockFactory(o));
 vi.mock("../toolcall-args-truncator.js", () => truncatorMockFactory());

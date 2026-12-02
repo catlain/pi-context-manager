@@ -23,7 +23,7 @@ vi.mock("../recording.js", () => ({
 }));
 
 // Mock shared 模块
-vi.mock("../shared.js", () => ({
+vi.mock("../cache.js", () => ({
 	DISTILL_DIR: join(os.tmpdir(), "test-pi-distill"),
 	ANON_DIR_NAME: "anon",
 	LAST_PAYLOAD_NAME: "last-payload.json",
@@ -41,13 +41,9 @@ vi.mock("../shared.js", () => ({
 		writeFileSync(p, JSON.stringify(data));
 	},
 	readCachedPayload: () => null,
+}));
+vi.mock("../shared.js", () => ({
 	initLegacyManifest: vi.fn(),
-	getContextConfig: vi.fn(() => ({
-		distillThreshold: 1500,
-		processorThreshold: 2000,
-		agingThreshold: 8,
-	})),
-	setContextConfig: vi.fn((v) => v),
 	loadManifest: vi.fn(() => ({})),
 	saveManifest: vi.fn(),
 }));
@@ -66,7 +62,7 @@ vi.mock("../clean.js", () => ({
 
 import indexModule from "../index.js";
 import { RECORDINGS_DIR } from "../recording.js";
-import { DISTILL_DIR } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
 
 function createMockPi() {
 	const events: Record<string, Function> = {};

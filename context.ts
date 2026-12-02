@@ -9,7 +9,7 @@ import {
 	renderOverview,
 	renderRecords,
 } from "./render.js";
-import { readCachedPayload, resolveSessionId } from "./shared.js";
+import { readCachedPayload, resolveSessionId } from "./cache.js";
 import type {
 	CategoryItem,
 	ContextStateRef,

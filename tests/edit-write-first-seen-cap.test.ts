@@ -10,17 +10,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextState } from "../handle-context.js";
 import {
 	agingMockState,
+	cacheMockFactory,
+	contextConfigMockFactory,
 	distillHelpersMockFactory,
 	mkMsg,
 	mkPi,
 	mkState,
 	piSdkMockFactory,
 	rem,
+	hintsMockFactory,
 	sharedMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 
 vi.mock("@earendil-works/pi-coding-agent", () => piSdkMockFactory());
+vi.mock("../cache.js", () => cacheMockFactory());
+vi.mock("../context-config.js", () => contextConfigMockFactory());
+vi.mock("../hints.js", () => hintsMockFactory());
 vi.mock("../shared.js", () => sharedMockFactory());
 // 保留真实 distill-helpers（含 isAgingExempt/selectAgingThreshold/路径豁免判断），
 // 只覆盖 estimateTokens 以控制 token 判断

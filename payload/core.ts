@@ -8,7 +8,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DISTILL_DIR } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
 import type { PayloadContentBlock, PayloadMessage } from "../types-payload.js";
 
 export const RECORDINGS_DIR = join(DISTILL_DIR, "recordings");

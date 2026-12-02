@@ -31,7 +31,8 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 	getSettingsValue: vi.fn(),
 }));
 
-import { DISTILL_DIR, saveManifest } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
+import { saveManifest } from "../shared.js";
 import { readRetentionReset } from "../manifest-fields.js";
 
 beforeAll(() => {

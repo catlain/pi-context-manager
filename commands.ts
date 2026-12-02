@@ -4,8 +4,8 @@ import { isAgingOffPatch, parseAgingSet } from "./aging-config-args.js";
 import { cleanContextData } from "./clean.js";
 import { describeCleanResult } from "./context-clean-notify.js";
 import { cleanRecordings, isRecording, setRecording } from "./recording.js";
-import type { ContextConfig } from "./shared.js";
-import { getContextConfig, setContextConfig } from "./shared.js";
+import type { ContextConfig } from "./context-config.js";
+import { getContextConfig, setContextConfig } from "./context-config.js";
 
 export function registerRecordCommand(pi: ExtensionAPI) {
 	pi.registerCommand("record", {

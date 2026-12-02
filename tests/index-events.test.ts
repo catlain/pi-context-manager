@@ -8,7 +8,7 @@ vi.mock("../recording.js", () => ({
 	setRecording: vi.fn(() => true),
 	RECORDINGS_DIR: "/tmp/test-pi-recordings",
 }));
-vi.mock("../shared.js", () => ({
+vi.mock("../cache.js", () => ({
 	DISTILL_DIR: "/tmp/test-pi-distill",
 	ANON_DIR_NAME: "anon",
 	LAST_PAYLOAD_NAME: "last-payload.json",
@@ -19,13 +19,9 @@ vi.mock("../shared.js", () => ({
 		explicit || ctx?.sessionManager?.getSessionId?.() || "",
 	writeCacheFile: vi.fn(),
 	readCachedPayload: () => null,
+}));
+vi.mock("../shared.js", () => ({
 	initLegacyManifest: vi.fn(),
-	getContextConfig: vi.fn(() => ({
-		distillThreshold: 1500,
-		processorThreshold: 2000,
-		agingThreshold: 8,
-	})),
-	setContextConfig: vi.fn((v) => v),
 	loadManifest: vi.fn(() => ({})),
 	saveManifest: vi.fn(),
 }));

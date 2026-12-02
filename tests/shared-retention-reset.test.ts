@@ -43,8 +43,8 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 	getSettingsValue: vi.fn(),
 }));
 
+import { DISTILL_DIR } from "../cache.js";
 import {
-	DISTILL_DIR,
 	distilledMap,
 	loadManifest,
 	saveManifest,

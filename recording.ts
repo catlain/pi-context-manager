@@ -1,7 +1,7 @@
 /** recording.ts — payload 录制状态管理 */
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { DISTILL_DIR } from "./shared.js";
+import { DISTILL_DIR } from "./cache.js";
 
 export const RECORDINGS_DIR = join(DISTILL_DIR, "recordings");
 

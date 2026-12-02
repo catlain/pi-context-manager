@@ -7,7 +7,7 @@ import {
 	DISTILL_DIR,
 	LAST_MESSAGES_NAME,
 	LAST_PAYLOAD_NAME,
-} from "./shared.js";
+} from "./cache.js";
 
 const RECORDINGS_DIR = join(DISTILL_DIR, "recordings");
 const PROCESSOR_DIR = join(DISTILL_DIR, "processor");

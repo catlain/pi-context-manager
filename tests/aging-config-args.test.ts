@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { isAgingOffPatch, parseAgingSet } from "../aging-config-args.js";
-import type { ContextConfig } from "../shared.js";
+import type { ContextConfig } from "../context-config.js";
 
 describe("parseAgingSet", () => {
 	it("off → 三字段全 0", () => {

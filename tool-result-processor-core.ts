@@ -17,7 +17,7 @@ import {
 	PROCESSOR_DIR,
 	writeRawToFile,
 } from "./raw-writer.js";
-import { fillTemplate, hintsConfig } from "./shared.js";
+import { fillTemplate, hintsConfig } from "./hints.js";
 import { formatTokens } from "./utils.js";
 
 // ── 类型 ──────────────────────────────────────────

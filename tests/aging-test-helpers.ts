@@ -2,8 +2,9 @@
  * aging 集成测试共享 mock 基座（内联箭头惰性调用模式）
  *
  * 用法（测试文件内）：
- *   import { agingMockState, sharedMockFactory, mkState, mkMsg, rem } from "./aging-test-helpers.js";
+ *   import { agingMockState, sharedMockFactory, cacheMockFactory, mkState, mkMsg, rem } from "./aging-test-helpers.js";
  *   vi.mock("../shared.js", () => sharedMockFactory());            // ← 必须内联箭头包裹惰性调用
+ *   vi.mock("../cache.js", () => cacheMockFactory());              //   直接传标识符会在提升时 TDZ
  *   vi.mock("../distill-helpers.js", () => distillHelpersMock());   //   直接传标识符会在提升时 TDZ
  *   beforeEach(() => { agingMockState.config = {...}; agingMockState.tokensFn = ...; });
  *
@@ -43,18 +44,8 @@ export const agingMockState = {
 
 // ── Mock 工厂（测试文件 vi.mock(path, factory) 直接引用） ──
 
-/** shared.js 统一 mock：config/hints 惰性读 agingMockState；含 0.3.2 sid 单源与 per-session 缓存导出（与真实模块导出面同构，新增导出 SHALL 在此同步） */
-export const sharedMockFactory = () => ({
-	getContextConfig: () => agingMockState.config,
-	distilledMap: new Map(),
-	readCachedMessages: () => [],
-	writeCachedMessages: vi.fn(),
-	saveManifest: vi.fn(),
-	loadManifest: vi.fn(),
-	getManifestPath: (sid: string) => `/tmp/test-distill/${sid || "anon"}/manifest.json`,
-	hintsConfig: agingMockState.hints,
-	fillTemplate: (t: string, v: Record<string, string>) =>
-		t.replace(/\{(\w+)\}/g, (_: string, k: string) => v[k] ?? `{${k}}`),
+/** cache.js mock：与真实 cache.ts 导出面同构（11 项，含 safeReadFileSync），新增导出 SHALL 在此同步 */
+export const cacheMockFactory = () => ({
 	DISTILL_DIR: "/tmp/test-distill",
 	LAST_PAYLOAD_NAME: "last-payload.json",
 	LAST_MESSAGES_NAME: "last-messages.json",
@@ -67,8 +58,32 @@ export const sharedMockFactory = () => ({
 	getCachePath: (sid: string, name: string) =>
 		`/tmp/test-distill/${sid || "anon"}/${name}`,
 	writeCacheFile: vi.fn(),
+	safeReadFileSync: () => "",
+	readCachedMessages: () => [],
+	writeCachedMessages: vi.fn(),
 	readCachedPayload: () => null,
+});
+
+/** hints.js mock：与真实 hints.ts 导出面同构（2 项运行时导出），新增导出 SHALL 在此同步 */
+export const hintsMockFactory = () => ({
+	hintsConfig: agingMockState.hints,
+	fillTemplate: (t: string, v: Record<string, string>) =>
+		t.replace(/\{(\w+)\}/g, (_: string, k: string) => v[k] ?? `{${k}}`),
+});
+
+/** shared.js mock：manifest 惰性读 agingMockState（与真实模块导出面同构——缓存域已拆至 cache.ts、hints 域已拆至 hints.ts、配置域已拆至 context-config.ts，新增导出 SHALL 在此同步） */
+export const sharedMockFactory = () => ({
+	distilledMap: new Map(),
+	saveManifest: vi.fn(),
+	loadManifest: vi.fn(),
+	getManifestPath: (sid: string) => `/tmp/test-distill/${sid || "anon"}/manifest.json`,
 	initLegacyManifest: vi.fn(),
+});
+
+/** context-config.js mock：与真实 context-config.ts 导出面同构（getContextConfig + setContextConfig——补齐历史 mock 缺口），新增导出 SHALL 在此同步 */
+export const contextConfigMockFactory = () => ({
+	getContextConfig: () => agingMockState.config,
+	setContextConfig: vi.fn(),
 });
 
 /**

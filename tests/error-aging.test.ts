@@ -6,16 +6,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 //    此时 helper 绑定必须已初始化（工厂内引用其导出）
 import {
 	agingMockState,
+	cacheMockFactory,
+	contextConfigMockFactory,
 	distillHelpersMockFactory,
 	mkMsg,
 	mkPi,
 	mkState,
 	rem,
+	hintsMockFactory,
 	sharedMockFactory,
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
 
+vi.mock("../cache.js", () => cacheMockFactory());
+vi.mock("../context-config.js", () => contextConfigMockFactory());
+vi.mock("../hints.js", () => hintsMockFactory());
 vi.mock("../shared.js", () => sharedMockFactory());
 // 保留真实 distill-helpers（selectAgingThreshold 优先级 / removeOrphanedToolCalls /
 // isAgingExempt），只覆盖 estimateTokens —— 消除历史上手写复刻优先级的假绿风险

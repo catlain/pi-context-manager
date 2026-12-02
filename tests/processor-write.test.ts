@@ -36,7 +36,7 @@ vi.mock("@pi-atelier/shared-utils", async (importOriginal) => ({
 }));
 
 import { PROCESSOR_DIR, writeRawToFile } from "../raw-writer.js";
-import { DISTILL_DIR } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
 import {
 	bigStr,
 	makeMessages,

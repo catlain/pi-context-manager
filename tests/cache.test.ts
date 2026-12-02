@@ -32,7 +32,7 @@ import {
 	readCachedMessages,
 	readCachedPayload,
 	writeCachedMessages,
-} from "../shared.js";
+} from "../cache.js";
 
 const SID = "test-session-12345678";
 const MSG_CACHE = getCachePath(SID, "last-messages.json");

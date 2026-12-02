@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { estimateTokens } from "./distill-helpers.js";
-import { DISTILL_DIR } from "./shared.js";
+import { DISTILL_DIR } from "./cache.js";
 import type { PayloadMessage } from "./types-payload.js";
 
 const TOOLCALL_PROCESSOR_DIR = join(DISTILL_DIR, "processor");

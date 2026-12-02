@@ -18,12 +18,11 @@ import { isRecording, RECORDINGS_DIR } from "./recording.js";
 import {
 	ANON_DIR_NAME,
 	DISTILL_DIR,
-	initLegacyManifest,
 	LAST_PAYLOAD_NAME,
 	resolveSessionId,
-	saveManifest,
 	writeCacheFile,
-} from "./shared.js";
+} from "./cache.js";
+import { initLegacyManifest, saveManifest } from "./shared.js";
 import { registerToolResultProcessor } from "./tool-result-processor.js";
 
 export default function (pi: ExtensionAPI) {

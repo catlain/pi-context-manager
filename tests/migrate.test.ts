@@ -32,7 +32,7 @@ vi.mock("@pi-atelier/shared-utils", () => ({
 }));
 
 import { migrateLegacyProcessorFiles } from "../clean.js";
-import { DISTILL_DIR } from "../shared.js";
+import { DISTILL_DIR } from "../cache.js";
 
 const PROCESSOR_DIR = join(DISTILL_DIR, "processor");
 

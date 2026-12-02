@@ -6,8 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let mockConfig: Record<string, number>;
 let lastPatch: Record<string, number> | null = null;
 
-vi.mock("../shared.js", () => ({
-	DISTILL_DIR: "/tmp/test-distill",
+vi.mock("../context-config.js", () => ({
 	getContextConfig: () => mockConfig,
 	setContextConfig: (patch: Record<string, number>) => {
 		lastPatch = patch;
