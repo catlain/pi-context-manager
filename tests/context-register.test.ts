@@ -2,6 +2,7 @@
  * context.ts — 注册与 handler 基本测试
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cacheMockFactory } from "./aging-test-helpers.js";
 
 vi.mock("@earendil-works/pi-coding-agent", () => ({}));
 
@@ -24,13 +25,7 @@ vi.mock("../render.js", () => ({
 	renderRecords: vi.fn(),
 	renderContent: vi.fn(),
 }));
-vi.mock(
-	"../shared.js",
-	() => ({
-		readCachedPayload: vi.fn(() => null),
-		resolveSessionId: () => "",
-	}),
-);
+vi.mock("../cache.js", () => cacheMockFactory());
 
 import { collectData } from "../collect.js";
 // Re-import after mocks

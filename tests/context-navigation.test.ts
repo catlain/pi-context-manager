@@ -2,6 +2,7 @@
  * context.ts — 基本层级导航测试（overview → category → records → content, esc 返回）
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cacheMockFactory } from "./aging-test-helpers.js";
 
 vi.mock("@earendil-works/pi-coding-agent", () => ({
 	DynamicBorder: vi.fn(() => ({})),
@@ -18,13 +19,7 @@ vi.mock("@earendil-works/pi-tui", () => ({
 	Text: vi.fn(() => ({})),
 }));
 vi.mock("../collect.js", () => ({ collectData: vi.fn() }));
-vi.mock(
-	"../shared.js",
-	() => ({
-		readCachedPayload: vi.fn(() => null),
-		resolveSessionId: () => "",
-	}),
-);
+vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../render.js", () => ({
 	renderOverview: vi.fn() as any,
 	renderCategory: vi.fn() as any,
