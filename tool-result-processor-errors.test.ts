@@ -32,7 +32,7 @@ function createMockPi() {
 describe("异常兜底", () => {
 	it("格式化函数抛异常时返回原始文本", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 
 		const result = triggerToolResult({
 			toolName: "web_read",
@@ -50,7 +50,7 @@ describe("异常兜底", () => {
 
 	it("非 JSON 格式 web_search 返回原始文本", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 
 		const result = triggerToolResult({
 			toolName: "web_search",
@@ -67,7 +67,7 @@ describe("异常兜底", () => {
 
 	it("handler 内部路由出错不崩溃", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 
 		const result = triggerToolResult({
 			toolName: "web_read",
@@ -81,7 +81,7 @@ describe("异常兜底", () => {
 
 	it("空 content 数组返回 undefined", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 
 		const result = triggerToolResult({
 			toolName: "web_read",
@@ -95,7 +95,7 @@ describe("异常兜底", () => {
 
 	it("非文本类型 content 被跳过", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 
 		const result = triggerToolResult({
 			toolName: "web_read",

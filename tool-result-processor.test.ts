@@ -35,7 +35,7 @@ function createMockPi() {
 describe("registerToolResultProcessor", () => {
 	it("注册 tool_result handler", () => {
 		const { pi } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		expect(pi.on).toHaveBeenCalledWith("tool_result", expect.any(Function));
 	});
 });
@@ -109,7 +109,7 @@ describe("大结果（≥ 阈值）", () => {
 		const text = result.content[0].text;
 		expect(text).toContain("[processed]");
 		expect(text).toContain("web_read");
-		expect(text).toContain(".pi/agent/distill/processor/");
+		expect(text.replaceAll("\\", "/")).toContain(".pi/agent/distill/processor/");
 		expect(text).toContain("tokens");
 	});
 
@@ -135,7 +135,7 @@ describe("大结果（≥ 阈值）", () => {
 		const text = result.content[0].text;
 		expect(text).toMatch(/\[processed\]/);
 		expect(text).toMatch(/web_read/);
-		expect(text).toContain(".pi/agent/distill/processor/");
+		expect(text.replaceAll("\\", "/")).toContain(".pi/agent/distill/processor/");
 		expect(text).toMatch(/\d+k? tokens/);
 	});
 
@@ -158,7 +158,8 @@ describe("大结果（≥ 阈值）", () => {
 		});
 
 		const text = result.content[0].text;
-		expect(text).toContain(".pi/agent/distill/processor/web_read-");
+		// 路径结构：processor/<sessionId>/<toolName>-<timestamp>.txt（sessionId 由 ctx 回落，此处为 anon）
+		expect(text.replaceAll("\\", "/")).toMatch(/\.pi\/agent\/distill\/processor\/[^/]+\/web_read-\d+\.txt/);
 		expect(text).toContain(".txt");
 	});
 });

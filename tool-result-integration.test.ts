@@ -21,7 +21,7 @@ describe("mcp-lite 不再做格式化", () => {
 
 	it("后处理器路由覆盖 mcp-lite 原格式化的所有工具类型", () => {
 		const mockPi = { on: vi.fn(), events: { emit: vi.fn() } };
-		registerToolResultProcessor(mockPi as any);
+		registerToolResultProcessor(mockPi as any, { distillThreshold: 4000 });
 		const handler = mockPi.on.mock.calls.find(
 			(c) => c[0] === "tool_result",
 		)?.[1];
@@ -51,7 +51,7 @@ describe("不影响其他 tool_result handler", () => {
 	it("后处理器注册后，多次 on 调用分别注册", () => {
 		const mockPi = { on: vi.fn(), events: { emit: vi.fn() } };
 		mockPi.on("tool_result", vi.fn());
-		registerToolResultProcessor(mockPi as any);
+		registerToolResultProcessor(mockPi as any, { distillThreshold: 4000 });
 		const toolResultCalls = mockPi.on.mock.calls.filter(
 			(c) => c[0] === "tool_result",
 		);
@@ -60,7 +60,7 @@ describe("不影响其他 tool_result handler", () => {
 
 	it("后处理器不影响其他 handler 的注册", () => {
 		const mockPi = { on: vi.fn(), events: { emit: vi.fn() } };
-		registerToolResultProcessor(mockPi as any);
+		registerToolResultProcessor(mockPi as any, { distillThreshold: 4000 });
 		expect(mockPi.on).toHaveBeenCalledTimes(1);
 	});
 });
@@ -76,7 +76,7 @@ describe("完整链路：MCP 原始结果 → 后处理格式化", () => {
 			}),
 			events: { emit: vi.fn() },
 		};
-		registerToolResultProcessor(mockPi as any);
+		registerToolResultProcessor(mockPi as any, { distillThreshold: 4000 });
 		return handlers[0];
 	}
 

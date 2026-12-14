@@ -32,7 +32,7 @@ function createMockPi() {
 describe("跳过场景：返回 undefined", () => {
 	it("未识别工具名透传并写文件", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "unknown_tool_xyz",
 			content: [{ type: "text", text: "data" }],
@@ -46,7 +46,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("read 工具透传并写文件", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "read",
 			content: [{ type: "text", text: "content" }],
@@ -60,7 +60,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("edit 工具跳过", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		expect(
 			triggerToolResult({
 				toolName: "edit",
@@ -73,7 +73,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("write 工具跳过", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		expect(
 			triggerToolResult({
 				toolName: "write",
@@ -86,7 +86,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("grep 工具透传并写文件", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "grep",
 			content: [{ type: "text", text: "matches" }],
@@ -100,7 +100,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("find 工具透传并写文件", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "find",
 			content: [{ type: "text", text: "files" }],
@@ -114,7 +114,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("ls 工具透传并写文件", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "ls",
 			content: [{ type: "text", text: "entries" }],
@@ -128,7 +128,7 @@ describe("跳过场景：返回 undefined", () => {
 
 	it("isError 结果正常处理（不再跳过）", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "web_read",
 			content: [{ type: "text", text: "timeout" }],
@@ -144,7 +144,7 @@ describe("跳过场景：返回 undefined", () => {
 describe("session_ 工具透传并写文件", () => {
 	it("session_analyze 透传", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "session_analyze",
 			content: [{ type: "text", text: "data" }],
@@ -158,7 +158,7 @@ describe("session_ 工具透传并写文件", () => {
 
 	it("session_search 透传", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any);
+		registerToolResultProcessor(pi as any, { distillThreshold: 4000 });
 		const result = triggerToolResult({
 			toolName: "session_search",
 			content: [{ type: "text", text: "data" }],

@@ -90,7 +90,7 @@ describe("buildTmpPath", () => {
 
 	it("路径在 distillDir 下", () => {
 		const p = buildTmpPath("read", "/file.ts", "/custom/dir");
-		expect(p).toMatch(/^\/custom\/dir\/read-[a-f0-9]{8}\.txt$/);
+		expect(p.replaceAll("\\", "/")).toMatch(/^\/custom\/dir\/read-[a-f0-9]{8}\.txt$/);
 	});
 });
 

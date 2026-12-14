@@ -25,7 +25,17 @@ export default createConfig({
 		),
 	},
 	fileParallelism: false,
-	include: ["tests/**/*.test.ts"],
+	// 根目录 *.test.ts 只纳入无 tests/ 副本的 14 个；formatters / formatters-web / formatters-mcp-json /
+	// formatters-codegraph / recording 在 tests/ 下有同名但已分叉的版本，正本待定，暂不同时跑两套
+	include: [
+		"tests/**/*.test.ts",
+		"tool-result-*.test.ts",
+		"distill-helpers*.test.ts",
+		"context-distill-*.test.ts",
+		"formatters-ext.test.ts",
+		"formatters-isolation.test.ts",
+		"formatters-codegraph-*.test.ts",
+	],
 	test: {
 		testTimeout: 10000,
 	},
