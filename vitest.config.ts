@@ -25,8 +25,7 @@ export default createConfig({
 		),
 	},
 	fileParallelism: false,
-	// 根目录 *.test.ts 只纳入无 tests/ 副本的 14 个；formatters / formatters-web / formatters-mcp-json /
-	// formatters-codegraph / recording 在 tests/ 下有同名但已分叉的版本，正本待定，暂不同时跑两套
+	// tests/ 是正本；根目录只按模式纳入 tests/ 没有的测试
 	include: [
 		"tests/**/*.test.ts",
 		"tool-result-*.test.ts",
