@@ -31,8 +31,9 @@ export interface ToolResultEvent {
 	toolCallId?: string;
 }
 
+/** 与 SDK `ToolResultEventResult.content` 同构：非文本 block（如 image）原样带回 */
 export interface ToolResultEventResult {
-	content: Array<{ type: string; text: string }>;
+	content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
 }
 
 export interface ProcessorOptions {
@@ -78,6 +79,8 @@ export function processToolResult(
 	const textParts = event.content.filter((p) => p.type === "text");
 	if (textParts.length === 0) return undefined;
 	const rawText = textParts.map((p) => p.text ?? "").join("");
+	// 非文本 block（read 图片等）不参与压缩，返回时原样带回——否则模型永远看不到图
+	const nonTextParts = event.content.filter((p) => p.type !== "text");
 
 	// 空结果不值得处理
 	if (!rawText) return undefined;
@@ -129,10 +132,20 @@ export function processToolResult(
 			tmpPath: tmpPath ?? "",
 		});
 		if (!tmpPath) smallResult = formatted; // 无 tmpPath 时不显示原文路径
-		return { content: [{ type: "text", text: smallResult }] };
+		return withNonText({ content: [{ type: "text", text: smallResult }] }, nonTextParts);
 	}
 
-	return handleLargeResult(formatted, toolName, tokens, tmpPath);
+	const large = handleLargeResult(formatted, toolName, tokens, tmpPath);
+	return withNonText(large, nonTextParts);
+}
+
+/** 把原始 content 中被压缩流程剔除的非文本 block 追加回处理结果 */
+function withNonText(
+	result: ToolResultEventResult,
+	nonTextParts: ToolResultEventResult["content"],
+): ToolResultEventResult {
+	if (nonTextParts.length === 0) return result;
+	return { content: [...result.content, ...nonTextParts] };
 }
 
 // ── 大结果处理 ────────────────────────────────────
