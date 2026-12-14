@@ -38,7 +38,7 @@ export interface ToolResultEventResult {
 
 export interface ProcessorOptions {
 	distillThreshold?: number;
-	writeFallback?: boolean;
+	simulateWriteFailure?: boolean;
 }
 
 // ── 配置常量 ──────────────────────────────────────
@@ -59,7 +59,7 @@ const CHAR_HARD_LIMIT = 8000;
 export function processToolResult(
 	event: ToolResultEvent,
 	threshold: number,
-	writeFallback: boolean,
+	simulateWriteFailure: boolean,
 	sessionId?: string,
 ): ToolResultEventResult | undefined {
 	// 不跳过 isError 结果——错误输出也可能是大内容，需要压缩
@@ -113,7 +113,7 @@ export function processToolResult(
 	const tmpPath = writeRawToFile(
 		rawText,
 		toolName,
-		writeFallback,
+		simulateWriteFailure,
 		bashSourcePath,
 		event.input,
 		event.toolCallId,

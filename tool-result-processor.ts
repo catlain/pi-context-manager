@@ -28,7 +28,7 @@ export function registerToolResultProcessor(
 	options?: ProcessorOptions,
 ): void {
 	// 每次调用时从 settings 读阈值（支持 /processor-config 热更新）
-	const writeFallback = options?.writeFallback ?? false;
+	const simulateWriteFailure = options?.simulateWriteFailure ?? false;
 
 	pi.on(
 		"tool_result",
@@ -42,7 +42,7 @@ export function registerToolResultProcessor(
 				const result = processToolResult(
 					event,
 					threshold,
-					writeFallback,
+					simulateWriteFailure,
 					sessionId,
 				);
 

@@ -56,7 +56,8 @@ function buildFileHeader(
 export function writeRawToFile(
 	rawText: string,
 	toolName: string,
-	writeFallback: boolean,
+	/** 测试钩子：为 true 时直接抛错，让调用方的降级路径可测 */
+	simulateWriteFailure: boolean,
 	sourcePath: string | null = null,
 	input: Record<string, unknown> = {},
 	toolCallId?: string,
@@ -67,7 +68,7 @@ export function writeRawToFile(
 	const tmpPath = join(sidDir, `${toolName}-${timestamp}.txt`);
 	try {
 		mkdirSync(sidDir, { recursive: true });
-		if (writeFallback) throw new Error("simulated write failure");
+		if (simulateWriteFailure) throw new Error("simulated write failure");
 		const header = buildFileHeader(toolName, input, toolCallId, sessionId);
 		const body =
 			sourcePath && existsSync(sourcePath)

@@ -5,7 +5,7 @@
  *
  * 这些场景需要修改配置或 mock 文件系统，独立于基础路径测试。
  * registerToolResultProcessor 接收第二个参数作为配置覆盖，便于测试不同阈值。
- * 写入失败通过 writeFallback 标志模拟（handler 内部捕获 writeFileSync 异常时返回原始内容）。
+ * 写入失败通过 simulateWriteFailure 标志模拟（handler 内部捕获 writeFileSync 异常时返回原始内容）。
  */
 
 import { describe, expect, it, vi } from "vitest";
@@ -145,8 +145,8 @@ describe("阈值配置读取", () => {
 describe("临时文件写入失败降级", () => {
 	it("writeFileSync 抛异常时降级返回完整格式化内容", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		// writeFallback: true 表示 handler 应捕获 writeFileSync 异常，返回完整格式化内容
-		registerToolResultProcessor(pi as any, { writeFallback: true, distillThreshold: 4000 });
+		// simulateWriteFailure: true 表示 handler 应捕获 writeFileSync 异常，返回完整格式化内容
+		registerToolResultProcessor(pi as any, { simulateWriteFailure: true, distillThreshold: 4000 });
 
 		const bigText = "X".repeat(20000);
 		const rawText = JSON.stringify({
@@ -171,7 +171,7 @@ describe("临时文件写入失败降级", () => {
 
 	it("写入失败降级仍返回正确的 content 数组结构", () => {
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any, { writeFallback: true, distillThreshold: 4000 });
+		registerToolResultProcessor(pi as any, { simulateWriteFailure: true, distillThreshold: 4000 });
 
 		const rawText = JSON.stringify([
 			{ name: "bigFunc", kind: "function", startLine: 1, endLine: 500 },
@@ -194,7 +194,7 @@ describe("临时文件写入失败降级", () => {
 	it("写入失败时 console.error 被调用", () => {
 		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		const { pi, triggerToolResult } = createMockPi();
-		registerToolResultProcessor(pi as any, { writeFallback: true, distillThreshold: 4000 });
+		registerToolResultProcessor(pi as any, { simulateWriteFailure: true, distillThreshold: 4000 });
 
 		const rawText = JSON.stringify({
 			title: "错误日志",

@@ -83,7 +83,7 @@ describe("writeRawToFile — 完整 sessionId 分目录", () => {
 		expect(existsSync(join(PROCESSOR_DIR, "sid-bbb-222"))).toBe(true);
 	});
 
-	it("writeFallback 模拟失败返回 null", () => {
+	it("simulateWriteFailure 模拟失败返回 null", () => {
 		expect(writeRawToFile("x", "t", true)).toBeNull();
 	});
 });
