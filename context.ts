@@ -95,7 +95,9 @@ export default function registerContextCommand(
 
 					return {
 						render: (w: number) => {
-							const lines = container.render(w);
+							// pi-tui >=1.6: render() returns the container's cached readonly
+							// array — copy before padding so the cache is never mutated.
+							const lines = [...container.render(w)];
 							const termHeight =
 								(tui as any).terminal?.rows ||
 								parseInt(process.env.LINES || "40", 10);
