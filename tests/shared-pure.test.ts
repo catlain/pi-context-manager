@@ -39,26 +39,58 @@ vi.mock("fs", async (importOriginal) => {
 
 const mockSettingsData = vi.hoisted(() => ({}) as Record<string, any>);
 
-vi.mock("@pi-atelier/shared-utils", () => ({
-	getSettingsSection: vi.fn(
-		(section: string, defaults: Record<string, any>) => ({
-			...defaults,
-			...mockSettingsData[section],
-		}),
-	),
-	patchSettingsSection: vi.fn(
-		(
-			section: string,
-			patch: Record<string, any>,
-			defaults: Record<string, any>,
-		) => {
-			mockSettingsData[section] = { ...mockSettingsData[section], ...patch };
-			return { ...defaults, ...mockSettingsData[section] };
-		},
-	),
-	setSettingsValue: vi.fn(),
-	getSettingsValue: vi.fn(),
-}));
+vi.mock("@pi-atelier/shared-utils", () => {
+	// 与 getSettingsSection 同源的深合并（对象按键深合并，数组/原始值覆盖）——贴近真实 deepMerge 语义
+	const deepMerge = (base: any, over: any): any => {
+		if (
+			over === undefined ||
+			typeof over !== "object" ||
+			over === null ||
+			Array.isArray(over) ||
+			typeof base !== "object" ||
+			base === null ||
+			Array.isArray(base)
+		) {
+			return over === undefined ? base : over;
+		}
+		const out: Record<string, any> = { ...base };
+		for (const k of Object.keys(over)) out[k] = deepMerge(base[k], over[k]);
+		return out;
+	};
+	return {
+		getSettingsSection: vi.fn(
+			(section: string, defaults: Record<string, any>) => ({
+				...defaults,
+				...mockSettingsData[section],
+			}),
+		),
+		patchSettingsSection: vi.fn(
+			(
+				section: string,
+				patch: Record<string, any>,
+				defaults: Record<string, any>,
+			) => {
+				mockSettingsData[section] = { ...mockSettingsData[section], ...patch };
+				return { ...defaults, ...mockSettingsData[section] };
+			},
+		),
+		setSettingsValue: vi.fn(),
+		getSettingsValue: vi.fn(),
+		// 与真实 getEffectiveConfig 同构：defaults → 全局（mockSettingsData，与 getSettingsSection 同源）两层读取
+		//（本 mock 无项目层数据源，视为空），返回 { config, sources } 形状，sources 按顶层键给 "default"/"global"
+		getEffectiveConfig: vi.fn(
+			(section: string, defaults: Record<string, any>) => {
+				const override = mockSettingsData[section] ?? {};
+				const config = deepMerge(defaults, override);
+				const sources: Record<string, "default" | "global"> = {};
+				for (const k of Object.keys(config)) {
+					sources[k] = k in override ? "global" : "default";
+				}
+				return { config, sources };
+			},
+		),
+	};
+});
 
 import {
 	ANON_DIR_NAME,

@@ -80,10 +80,12 @@ export const manifestStoreMockFactory = () => ({
 	initLegacyManifest: vi.fn(),
 });
 
-/** context-config.js mock：与真实 context-config.ts 导出面同构（getContextConfig + setContextConfig——补齐历史 mock 缺口），新增导出 SHALL 在此同步 */
+/** context-config.js mock：与真实 context-config.ts 导出面同构（getContextConfig + setContextConfig + resolveReasoningTrimKeepLast），新增导出 SHALL 在此同步 */
 export const contextConfigMockFactory = () => ({
 	getContextConfig: () => agingMockState.config,
 	setContextConfig: vi.fn(),
+	// 读入参纯函数：未命中 opt-in 条目（provider/id 无配置）返回 undefined，即 aging 用例默认不触发裁剪
+	resolveReasoningTrimKeepLast: (_config: unknown, _provider?: string, _id?: string) => undefined,
 });
 
 /**

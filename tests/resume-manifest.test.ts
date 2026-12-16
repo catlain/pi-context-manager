@@ -8,7 +8,7 @@
  * 修复：getSessionId() 返回 falsy 时用 process.env.PI_SESSION_ID 作为 fallback。
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 // ⚠ helper 必须在静态 import 被测模块之前（handle-context 加载触发 mock 工厂）
 import {
 	agingMockState,
@@ -74,7 +74,7 @@ describe("resume manifest 恢复", () => {
 		const pi = mkPi() as unknown as ExtensionAPI;
 		const ctx = {
 			sessionManager: { getSessionId: () => "ctx-session-id" },
-		};
+		} as unknown as ExtensionContext;
 
 		handleContextEvent({ messages: [] }, ctx, state, pi);
 
@@ -92,7 +92,7 @@ describe("resume manifest 恢复", () => {
 		// 模拟 resume 冷启动早期：getSessionId 返回 undefined
 		const ctx = {
 			sessionManager: { getSessionId: () => undefined },
-		};
+		} as unknown as ExtensionContext;
 
 		handleContextEvent({ messages: [] }, ctx, state, pi);
 
@@ -110,7 +110,7 @@ describe("resume manifest 恢复", () => {
 		const pi = mkPi() as unknown as ExtensionAPI;
 		const ctx = {
 			sessionManager: { getSessionId: () => undefined },
-		};
+		} as unknown as ExtensionContext;
 
 		// 模拟 manifest 中有 2 个已删除的 tcId
 		vi.mocked(loadManifest).mockImplementation((_sid: string, opts: any) => {
@@ -135,7 +135,7 @@ describe("resume manifest 恢复", () => {
 		const pi = mkPi() as unknown as ExtensionAPI;
 		const ctx = {
 			sessionManager: { getSessionId: () => undefined },
-		};
+		} as unknown as ExtensionContext;
 
 		handleContextEvent({ messages: [] }, ctx, state, pi);
 
@@ -148,7 +148,7 @@ describe("resume manifest 恢复", () => {
 		const pi = mkPi() as unknown as ExtensionAPI;
 		const ctx = {
 			sessionManager: { getSessionId: () => undefined },
-		};
+		} as unknown as ExtensionContext;
 
 		// 第一次：触发 loadManifest
 		handleContextEvent({ messages: [] }, ctx, state, pi);

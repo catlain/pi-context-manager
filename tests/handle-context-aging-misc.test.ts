@@ -16,6 +16,7 @@ import {
 	truncatorMockFactory,
 } from "./aging-test-helpers.js";
 import { type ContextState, handleContextEvent } from "../handle-context.js";
+import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 vi.mock("../cache.js", () => cacheMockFactory());
 vi.mock("../context-config.js", () => contextConfigMockFactory());
@@ -46,9 +47,7 @@ function remaining(msgs: any[]): string[] {
 function trigger(state: ContextState, msgs: any[], pi: any) {
 	handleContextEvent(
 		{ messages: msgs },
-		{} as unknown as {
-			sessionManager: { getSessionId?: () => string | undefined };
-		},
+		{} as unknown as ExtensionContext,
 		state,
 		pi,
 	);

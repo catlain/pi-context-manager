@@ -18,6 +18,8 @@ const cfg = (o: Partial<ContextConfig> = {}): ContextConfig => ({
 	largeResultAging: 2,
 	processorThreshold: 500,
 	firstSeenCap: 15000,
+	// ContextConfig 新增键 reasoningTrimByModel 的最小补齐（design D3 配置契约）
+	reasoningTrimByModel: {},
 	...o,
 });
 

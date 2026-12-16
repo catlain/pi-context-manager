@@ -6,7 +6,8 @@ import type {
 import type { PayloadMessage } from "./types-payload.js";
 import { buildToolCallMap, removeOrphanedToolCalls } from "./distill-helpers.js";
 import { resolveSessionId, writeCachedMessages } from "./cache.js";
-import { getContextConfig } from "./context-config.js";
+import { getContextConfig, resolveReasoningTrimKeepLast } from "./context-config.js";
+import { trimHistoryReasoning } from "./reasoning-trim.js";
 import { loadManifest, saveManifest } from "./manifest-store.js";
 import { readRetentionReset } from "./manifest-fields.js";
 import { consumeRetentionReset } from "./retention-reset.js";
@@ -140,7 +141,7 @@ function finalizeRound(
 
 export function handleContextEvent(
 	event: { messages: PayloadMessage[] },
-	ctx: { sessionManager: { getSessionId?: () => string | undefined } },
+	ctx: ExtensionContext,
 	state: ContextState,
 	pi: ExtensionAPI,
 ) {
@@ -195,5 +196,14 @@ export function handleContextEvent(
 	takeAgingSnapshot(agingSnapshot, agingTracker);
 	applyManualDeletions(messages, manuallyDeletedIds, toRemove);
 	removeCollected(messages, toRemove);
+
+	// 段⑨（段位契约锚点）：reasoning-replay 裁剪（design D2/D5）——removeCollected 之后、finalizeRound 之前
+	// 未命中 opt-in（ctx.model undefined / 未配置 / 条目无效）→ keepLast undefined，消息原样；
+	// 命中 → 只清 thinking 块文本，不碰 toolCall / toolResult / usage
+	const keepLast = resolveReasoningTrimKeepLast(getContextConfig(), ctx.model?.provider, ctx.model?.id);
+	if (keepLast !== undefined) {
+		trimHistoryReasoning(messages, keepLast);
+	}
+
 	finalizeRound(messages, truncatedToolCallIds, state);
 }

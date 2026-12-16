@@ -5,6 +5,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextState } from "../handle-context.js";
+import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import {
 	agingMockState,
 	cacheMockFactory,
@@ -61,7 +62,7 @@ const mkToolMsg = (tcId: string, toolName: string, args: any, text: string) => [
 
 async function trigger(s: ContextState, msgs: any[], pi: any) {
 	const { handleContextEvent } = await import("../handle-context.js");
-	handleContextEvent({ messages: msgs }, {} as unknown as { sessionManager: { getSessionId?: () => string | undefined } }, s, pi);
+	handleContextEvent({ messages: msgs }, {} as unknown as ExtensionContext, s, pi);
 }
 
 // ── Tests ──
