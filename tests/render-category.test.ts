@@ -1,6 +1,7 @@
 /**
  * render.ts — renderCategory, renderRecords 测试
  */
+import { Text } from "@earendil-works/pi-tui";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@earendil-works/pi-tui", () => ({
@@ -232,5 +233,57 @@ describe("renderRecords", () => {
 			40,
 		);
 		expect(c.clear).toHaveBeenCalled();
+	});
+});
+
+// ── §3 扩展断言：负值 Total 渲染安全（design.md D5/D6） ──────
+
+describe("renderCategory — 负值 Total 渲染（§3 扩展）", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	const negCat: CategoryItem = {
+		label: "Estimation Error",
+		value: -550,
+		color: "dim",
+		enterable: false,
+		children: [],
+	};
+
+	function totalLine(cat: CategoryItem): string {
+		const c = createContainer();
+		const t = createTheme();
+		renderCategory(c as any, sampleData, t as any, cat, 0);
+		const found = vi
+			.mocked(Text)
+			.mock.calls.map((call) => String(call[0]))
+			.find((l) => l.includes("Total"));
+		expect(found).toBeDefined();
+		return found!;
+	}
+
+	it("Total 行保留负号（数值列显示真实负值）", () => {
+		expect(totalLine(negCat)).toContain("-550");
+	});
+
+	it("负值百分比 clamp 至 0.0%", () => {
+		expect(totalLine(negCat)).toContain("(0.0%)");
+	});
+
+	it("负值行无 NaN / undefined / Infinity", () => {
+		const c = createContainer();
+		const t = createTheme();
+		renderCategory(c as any, sampleData, t as any, negCat, 0);
+		for (const l of vi
+			.mocked(Text)
+			.mock.calls.map((call) => String(call[0]))) {
+			expect(l).not.toContain("NaN");
+			expect(l).not.toContain("undefined");
+			expect(l).not.toContain("Infinity");
+		}
+	});
+
+	it("正常类目回归：Total 行正值百分比不变", () => {
+		const cat: CategoryItem = { ...negCat, label: "Tools", value: 400 };
+		expect(totalLine(cat)).toContain("(9.8%)");
 	});
 });

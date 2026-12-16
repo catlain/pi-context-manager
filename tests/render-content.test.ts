@@ -1,6 +1,7 @@
 /**
  * render.ts — renderContent 测试
  */
+import { Text } from "@earendil-works/pi-tui";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@earendil-works/pi-tui", () => ({
@@ -138,5 +139,35 @@ describe("renderContent", () => {
 		const t = createTheme();
 		renderContent(c as any, t as any, "tool", recordWithTcId, 0, 50, false);
 		expect(c.clear).toHaveBeenCalled();
+	});
+});
+
+// ── §3 扩展断言：内容渲染回归与越界安全（design.md D6） ──────
+
+describe("renderContent — 回归与越界安全（§3 扩展）", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	const renderedLines = () =>
+		vi.mocked(Text).mock.calls.map((call) => String(call[0]));
+
+	it("正常记录回归：内容行完整渲染、无 NaN / undefined", () => {
+		const c = createContainer();
+		const t = createTheme();
+		renderContent(c as any, t as any, "rec", basicRecord, 0, 30, false);
+		for (const l of renderedLines()) {
+			expect(l).not.toContain("NaN");
+			expect(l).not.toContain("undefined");
+			expect(l).not.toContain("Infinity");
+		}
+		expect(renderedLines().filter((l) => l.includes("line "))).toHaveLength(3);
+	});
+
+	it("viewport 窗口无越界：正文行数 == min(viewport, 总行数)", () => {
+		const c = createContainer();
+		const t = createTheme();
+		renderContent(c as any, t as any, "tall", manyLinesRecord, 10, 20, false);
+		expect(
+			renderedLines().filter((l) => l.includes("line content string")),
+		).toHaveLength(20);
 	});
 });

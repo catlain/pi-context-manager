@@ -12,7 +12,8 @@ const bdr = (c: Container, t: Theme) =>
 const ln = (c: Container, _t: Theme, s: string) =>
 	c.addChild(new Text(s, 1, 0));
 const sp = (c: Container) => c.addChild(new Spacer(1));
-const pct = (v: number, lim: number) => `${((v / lim) * 100).toFixed(1)}%`;
+const pct = (v: number, lim: number) =>
+	`${Math.max(0, (v / lim) * 100).toFixed(1)}%`;
 
 function makeBar(pct: number, w: number, t: Theme): string {
 	const f = Math.round((pct / 100) * w);

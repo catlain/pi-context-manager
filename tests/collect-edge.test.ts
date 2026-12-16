@@ -3,6 +3,7 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ContextData } from "../types.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@earendil-works/pi-coding-agent", () => ({}));
@@ -134,10 +135,12 @@ describe("collectData — 边界场景", () => {
 			expect(values).toEqual([...values].sort((a, b) => b - a));
 		}
 		const msgCat = result!.categories.find((c) => c.label === "Messages");
+		// 6.3（D8 8.3）：Messages 子项新增 Custom（Summaries 同批活化为动态 value）
 		expect(msgCat!.children.map((ch) => ch.label)).toEqual([
 			"User",
 			"Assistant",
 			"Summaries",
+			"Custom",
 		]);
 	});
 
@@ -187,5 +190,101 @@ describe("collectData — 边界场景", () => {
 			messages: msgs,
 		});
 		expect(result).not.toBeNull();
+	});
+});
+
+// ── §3 扩展断言：守恒与误差类目（design.md D3/D6） ──────────
+
+describe("collectData — 守恒与误差类目（§3 扩展）", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	const SYS =
+		"You are a helpful assistant running in a test harness for anchoring.";
+	const TOOLS = [{ name: "read_file" }, { name: "bash" }];
+	const USER_TEXT = "hello there brave new anchored world";
+	const FIRST_USAGE = {
+		input: 900,
+		cacheRead: 150,
+		cacheWrite: 60,
+		reasoning: 200,
+	};
+
+	const sumCats = (r: ContextData) =>
+		r.categories.reduce((s, c) => s + c.value, 0);
+
+	/** 非空帧 fixture：锚定可用（usage 缺省）或回退（usage:false），total 可调 */
+	function frame(opts?: { usage?: boolean; total?: number }) {
+		const msgs = [
+			{ role: "user", content: USER_TEXT },
+			opts?.usage === false
+				? { role: "assistant", content: "legacy reply" }
+				: { role: "assistant", content: "first reply", usage: FIRST_USAGE },
+		];
+		return collectData(makePi(), makeCtx(opts?.total ?? 2000, 8000), {
+			...emptyOpts(),
+			payload: { system: SYS, tools: TOOLS, messages: msgs },
+			messages: msgs,
+		})!;
+	}
+
+	it("守恒（锚定可用帧）：Σcats.value == totalActual", () => {
+		const result = frame();
+		expect(sumCats(result)).toBe(result.totalActual);
+	});
+
+	it("守恒（锚定回退帧）：Σcats.value == totalActual", () => {
+		const result = frame({ usage: false });
+		expect(sumCats(result)).toBe(result.totalActual);
+	});
+
+	it("误差正形态：total 充裕时 Estimation Error > 0 且恰等于差额", () => {
+		const result = frame({ total: 5000 });
+		const error = result.categories.find(
+			(c) => c.label === "Estimation Error",
+		)!;
+		const others = result.categories
+			.filter((c) => c.label !== "Estimation Error")
+			.reduce((s, c) => s + c.value, 0);
+		expect(error.value).toBe(5000 - others);
+		expect(error.value).toBeGreaterThan(0);
+	});
+
+	it("误差负形态：锚定+估算合计超过 total 时为负且守恒", () => {
+		// Σ除误差 ≈ 1101(锚定)+9(消息)+200(reasoning) = 1310 ≫ total=100 → 必负
+		const result = frame({ total: 100 });
+		const error = result.categories.find(
+			(c) => c.label === "Estimation Error",
+		)!;
+		expect(error.value).toBeLessThan(0);
+		expect(sumCats(result)).toBe(result.totalActual);
+	});
+
+	it("Available 类目不再出现（锚定可用/回退/负误差三形态）", () => {
+		const variants = [
+			undefined,
+			{ usage: false },
+			{ total: 100 },
+		] as const;
+		for (const v of variants) {
+			const result = frame(v);
+			expect(
+				result.categories.find((c) => c.label === "Available"),
+			).toBeUndefined();
+			expect(
+				result.categories.find((c) => c.label === "Estimation Error"),
+			).toBeDefined();
+		}
+	});
+
+	it("类目顺序：System Prompt → System Tools → Messages → Thinking → Tools → Estimation Error", () => {
+		const result = frame();
+		expect(result.categories.map((c) => c.label)).toEqual([
+			"System Prompt",
+			"System Tools",
+			"Messages",
+			"Thinking",
+			"Tools",
+			"Estimation Error",
+		]);
 	});
 });

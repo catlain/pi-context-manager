@@ -28,6 +28,7 @@ export interface DetailItem {
 
 export interface CategoryItem {
 	label: string;
+	/** 类目行口径 = 锚定值（静态两类目）或精确值（Thinking）或原始估算（其余）；下钻（子项/记录级）一律原始估算 */
 	value: number;
 	color: string;
 	enterable: boolean;

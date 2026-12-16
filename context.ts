@@ -9,7 +9,11 @@ import {
 	renderOverview,
 	renderRecords,
 } from "./render.js";
-import { readCachedPayload, resolveSessionId } from "./cache.js";
+import {
+	readCachedMessages,
+	readCachedPayload,
+	resolveSessionId,
+} from "./cache.js";
 import type {
 	CategoryItem,
 	ContextStateRef,
@@ -28,8 +32,15 @@ export default function registerContextCommand(
 	pi.registerCommand("context", {
 		description: "Show context usage visualization.",
 		handler: async (_args, ctx) => {
+			// 消息源：内存优先，空时盘上兜底（D8 8.1）——reload 后内存 lastMessages
+			// 初值 []，回落 readCachedMessages（同 sid 同目录）取上次 context 事件
+			// 的快照；内存有值不读盘；payload 读取路径不变。
+			const memoryMsgs = stateRef.getLastContextMessages();
 			const data = collectData(pi, ctx, {
-				messages: stateRef.getLastContextMessages(),
+				messages:
+					memoryMsgs.length > 0
+						? memoryMsgs
+						: readCachedMessages(resolveSessionId(ctx)),
 				payload: readCachedPayload(resolveSessionId(ctx)),
 				agingSnapshot: stateRef.agingSnapshot,
 				manuallyDeletedIds: stateRef.manuallyDeletedIds,
